@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>변액보험 모의고사</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d7680">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="변액 모의고사">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="변액보험판매 자격시험 대비 문제은행 퀴즈 페이지. 분야별 용어 정리(질문-답 형식), 시험에 자주 나오는 문장, 내가 틀린 문제 모음을 보여주고, 480문제를 겹치지 않게 랜덤 10문제씩 풀며 진도를 세고, 다 풀면 처음부터 다시 돈다. 회차별 풀이도 제공한다. 로그인 없이도 진도가 기기에 저장되고, 진도 코드로 다른 기기에 옮길 수 있다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff,#2a201c);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#6b5f5a,#b8aaa3);--teal:light-dark(#0d7680,#4fb8c1);--red:light-dark(#990f3d,#ff7a9c);--line:light-dark(#f0c9be,#4a3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--teal);color:#fff;padding:22px 16px 18px}
+header div{max-width:760px;margin:auto}
+h1{font-weight:900;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 6px}
+header p{margin:0;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:760px;margin:14px auto 0}
+nav button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #ffffff88;background:transparent;color:#fff;font-weight:700}
+nav button[aria-pressed=true]{background:#fff;color:var(--teal);border-color:#fff}
+main{max-width:760px;margin:auto;padding:16px 16px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.bar b{font-size:20px}
+.bar select,.bar button{min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px}
+.q{background:var(--card);border-radius:14px;padding:18px;margin:0 0 14px;border:1px solid var(--line)}
+.src{font-size:13px;color:var(--mute);margin-bottom:4px}
+.stem{font-weight:700;margin:0 0 12px;white-space:pre-wrap}
+.opts{display:grid;gap:8px}
+.opts.ox{grid-template-columns:1fr 1fr}
+.opt{text-align:start;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;display:flex;gap:8px}
+.opt span{flex:none;font-weight:700}
+.opts.ox .opt{justify-content:center;font-size:22px;font-weight:900}
+.opt.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.exp{margin-top:12px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--teal) 8%,transparent);font-size:15px}
+.exp b{color:var(--teal)}.exp b.x{color:var(--red)}
+.score{font-size:18px;font-weight:900;color:var(--teal);text-align:center;padding:14px;background:var(--card);border-radius:14px;margin-bottom:14px}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.prog p{margin:0 0 8px;font-weight:700}
+.prog p em{font-style:normal;color:var(--teal);font-size:22px;font-weight:900}
+.track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--teal) 15%,transparent);overflow:hidden}
+.track i{display:block;height:100%;background:var(--teal)}
+.prog small{display:block;margin-top:6px;color:var(--mute)}
+.term{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.term .cat{font-size:13px;color:var(--mute)}
+.term h3{margin:2px 0 6px;font-size:20px;font-weight:900;color:var(--teal)}
+.term p{margin:0}
+.term .trap{margin-top:8px;font-size:15px;color:var(--red)}
+.hprog{margin-top:12px;background:#fff;color:var(--teal);border-radius:12px;padding:10px 14px;font-weight:700}
+.hprog:empty{display:none}
+.okng{margin-top:4px;font-size:15px}
+.okng span{display:inline-block;border-radius:10px;padding:0 8px;margin-left:4px;background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.okng .g{color:var(--teal)}
+.okng .r{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.hprog em{font-style:normal;font-size:22px;font-weight:900}
+.hprog .track{margin-top:6px}
+.sec{font-size:18px;font-weight:900;margin:22px 0 10px}
+.sec small{font-size:13px;font-weight:400;color:var(--mute);margin-left:6px}
+.ox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.ox .cat{font-size:13px;color:var(--mute)}
+.ox p.st{margin:2px 0 10px;font-weight:700}
+.ox .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ox .btns button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:22px;font-weight:900}
+.ox .btns button.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.ox .btns button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.fq{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.fq.x{border-left-color:var(--red)}
+.fq p{margin:0}
+.fq .fix{margin-top:6px;color:var(--teal);font-weight:700}
+.line{background:var(--teal);color:#fff;border-radius:14px;padding:16px 18px;margin:0 0 14px;font-weight:700}
+.line small{display:block;opacity:.85;font-weight:400;margin-bottom:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips.big{flex-wrap:wrap}.chips.big button{min-height:44px;font-size:16px}
+.term:has(ol){padding:0;overflow:hidden}
+.term:has(ol) h3{margin:0;padding:12px 16px;font-size:20px;background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.term ol{margin:0;padding:2px 16px 6px;list-style:none}
+.term li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.term li:first-child{border-top:0}
+.term li b{font-size:14px;font-weight:700;color:var(--teal);line-height:1.4}
+.term li span{font-size:16px;font-weight:500;line-height:1.5}
+@media(max-width:380px){.term li{grid-template-columns:6.5em minmax(0,1fr)}}
+.term:has(ol) .trap{margin:0;padding:10px 16px;background:color-mix(in srgb,var(--red) 10%,transparent);font-weight:700}
+#flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
+.tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
+.fq p{font-size:16px}
+.fq s{color:var(--mute);font-size:14px}
+.fq .fix{font-size:17px}
+.mine{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.mine .stem{margin:2px 0 6px}
+.mine .ans{color:var(--teal);font-weight:700;margin:0 0 4px}
+.mine .e{margin:0;font-size:15px;color:var(--mute)}
+#mv{margin-top:10px;color:#fff}
+#mv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;opacity:.95}
+#mv .in{background:#ffffff1f;border-radius:12px;padding:12px 14px}
+#mv p{margin:0 0 8px;font-size:14px;opacity:.95}
+#mv .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#mv button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:var(--teal);font-weight:700}
+#mv input{flex:1 1 200px;min-height:44px;font-size:16px;border-radius:10px;border:0;padding:0 10px;color:#1a1817;background:#fff}
+#mvmsg{font-size:14px;font-weight:700;min-height:1em}
+</style>
+</head>
+<body>
+<header><div>
+<h1>변액보험 모의고사</h1>
+<p id="sub">모의고사 12회분 · 480문제</p>
+<div id="hprog" class="hprog"></div>
+<details id="mv"><summary>진도 백업 · 다른 기기로 옮기기</summary><div class="in">
+<p>진도는 이 휴대폰에 자동 저장돼요. 폰을 바꿀 때는 아래 <b>진도 코드</b>를 복사해 두었다가, 다른 기기에서 이 페이지를 열고 붙여넣으면 이어서 풀 수 있어요.</p>
+<div class="row"><button id="mvcopy" type="button">내 진도 코드 복사</button></div>
+<div class="row"><input id="mvin" placeholder="진도 코드를 붙여넣으세요" autocomplete="off" spellcheck="false"><button id="mvload" type="button">불러오기</button></div>
+<div id="mvmsg" role="status"></div>
+</div></details>
+<nav id="nav">
+<button data-v="terms" aria-pressed="true">핵심 정리</button>
+<button data-v="random" aria-pressed="false">랜덤 10문제</button>
+<button data-v="exam" aria-pressed="false">회차별</button>
+</nav>
+</div></header>
+<main>
+<div class="bar" id="bar"></div>
+<div id="top"></div>
+<div id="score"></div>
+<div id="list"><p class="empty">문제를 불러오는 중…</p></div>
+</main>
+<script>
+{
+const T=[
+{f:'금리',t:'명목금리 · 실질금리',q:[['나누는 기준','물가변동을 고려하느냐'],['실질금리 계산','명목금리 − 물가상승률'],['마이너스 가능 여부','물가상승률이 높으면 실질금리는 마이너스가 될 수 있다']],x:'"명목금리 − 물가상승률"을 실효금리라고 하면 틀림'},
+{f:'금리',t:'표면금리 · 실효금리',q:[['표면금리','상품에 겉으로 표시된 금리'],['실효금리','이자계산방법(단리·복리), 대출과 연계된 예금 유무 등을 반영해 실제로 받거나 내는 금리'],['금리를 비교할 때 기준','실효금리']],x:'표면금리가 같아도 실효금리는 다를 수 있다'},
+{f:'금리',t:'기준금리',q:[['결정 주체','한국은행 금융통화위원회'],['결정 횟수','연 8회 (매월·매 분기 아님)'],['쓰이는 거래','한국은행이 금융기관과 하는 7일물 RP 거래'],['고려 요소','물가동향, 국내외 경제상황, 금융시장 여건을 종합'],['가장 먼저 영향을 받는 금리','콜금리 → 장단기 시장금리 → 예금·대출금리 → 실물경제']],x:'인플레이션을 억제하려면 금리를 인하가 아니라 인상'},
+{f:'금리',t:'COFIX (자금조달비용지수)',q:[['용도','주택담보대출 변동금리의 기준금리'],['산출 근거','국내 8개 은행이 제공한 자금조달 정보'],['대상 상품','정기예금, 정기적금, 금융채 등'],['변동금리','COFIX + 가산금리']],x:'금융채 중 후순위채·전환사채는 제외'},
+{f:'금리',t:'금리의 역할 · 단리와 복리',q:[['금리 변동의 역할','자금을 필요한 곳에 적절히 배분'],['자금공급 증가 시','금리 하락'],['만기수령액 크기 순서','월복리 > 6개월복리 > 연복리 > 단리']]},
+
+{f:'금융시장',t:'자금시장 · 자본시장',q:[['나누는 기준','만기 1년 (1년 미만 자금시장 / 1년 이상 자본시장)'],['자금시장 상품','콜, CD, RP, CP, 표지어음, 통화안정증권'],['자금시장 특징','거래가 대규모라 유동성이 높다'],['수익률','보통 장기 상품이 단기 상품보다 높다']],x:'콜·CP·CD를 "자본시장" 상품이라고 하면 틀림'},
+{f:'금융시장',t:'콜시장 · 기업어음(CP)',q:[['콜시장','금융기관끼리 초단기로 자금을 빌리고 빌려주는 시장'],['CP','기업이 단기자금을 조달하려고 발행한 융통어음']]},
+{f:'금융시장',t:'양도성예금증서 (CD)',q:[['뜻','은행 정기예금에 양도성을 붙인 증서'],['최단만기','30일'],['중도환매','불가'],['발행','한국수출입은행을 뺀 모든 은행'],['예금자보호','안 됨']],x:'최단만기를 3개월이라고 하면 틀림'},
+{f:'금융시장',t:'환매조건부채권 (RP)',q:[['뜻','일정 기간 뒤 정한 가격으로 같은 채권을 되사거나 되파는 조건의 거래'],['개인 채권투자','증권회사 보유 채권을 RP 방식으로 거래하는 게 보통'],['채권 부도 시','보통 매수자에게 책임을 지우지 않는다']]},
+{f:'금융시장',t:'통화안정증권',q:[['발행','한국은행'],['발행 목적','통화량 조절'],['거래 대상','개인, 법인, 금융기관 모두']],x:'"개인은 거래할 수 없다"는 틀림'},
+{f:'금융시장',t:'외환시장 · 외화자금시장',q:[['외환시장의 매개변수','환율 (서로 다른 통화를 사고팖)'],['외화자금시장의 매개변수','금리 (외환을 빌리고 빌려줌)']]},
+{f:'금융시장',t:'투자신탁 · 투자회사(뮤추얼펀드)',q:[['투자신탁 투자자의 지위','수익자'],['투자회사 투자자의 지위','주주 (주식회사 형태)'],['투자회사가 받는 규제','상법, 자본시장법'],['판매처','증권회사, 은행, 보험회사 모두 판매 가능'],['특정금전신탁','고객이 운용대상을 직접 지정하는 신탁']],x:'"생명보험회사는 투자신탁을 팔 수 없다"는 틀림'},
+
+{f:'주식',t:'명의개서',q:[['뜻','발행회사가 지정한 기관에 주주 이름을 올리는 것'],['이유','해야 주주로서 권리를 갖는다']]},
+{f:'주식',t:'유상증자 · 무상증자 · 감자',q:[['유상증자','자본금과 실질재산이 함께 증가'],['무상증자','자본금만 증가, 실질재산은 그대로'],['주식배당','무상증자의 한 형태'],['감자 목적','누적된 부실을 털기 위해 자본금을 줄임'],['자사주매입','유통 주식 수를 줄여 주당 가치를 높임']]},
+{f:'주식',t:'액면가 · 액면분할',q:[['액면가의 의미','자본금의 구성단위, 주주의 출자액, 유한책임 한도'],['상법상 최저 액면가','100원 이상'],['주가가 너무 높을 때','액면분할 (주식 수를 늘림)']],x:'액면병합은 반대(주식 수를 줄임)'},
+{f:'주식',t:'배당',q:[['공시하는 배당률','시가배당률'],['배당소득세','금융투자업자가 원천징수하고 주주는 세후 금액을 받음']],x:'"액면배당률을 공시한다"는 틀림'},
+{f:'주식',t:'주식 매매 규칙',q:[['정규시장 시간','9시 ~ 15시 30분'],['체결 우선순위','가격우선 → 시간우선'],['동시호가','시간우선 원칙이 적용되지 않는 호가'],['고객이 주문 때 내는 증거금','위탁증거금'],['호가단위 7단계(1~1,000원)','유가증권시장'],['사이드카','선물이 5%(코스닥 6%) 이상 1분 지속 → 프로그램 호가 5분 정지'],['단기매매차익 반환','내부자가 6개월 안에 사고팔아 얻은 이익을 회사에 반환']]},
+{f:'주식',t:'관리종목',q:[['지정 사유','부도·은행거래 정지, 회사정리절차, 심각한 자본잠식, 거래량·주가·시가총액 미달, 사업보고서 미제출, 부적정 감사의견, 영업정지, 주식분포 미달']],x:'"자본이익률 감소"는 사유가 아님'},
+
+{f:'채권',t:'채권 용어',q:[['표면이율','채권에 표시된, 발행 때 정한 이율'],['유통수익률','유통시장에서 시장 여건에 따라 형성되는 수익률'],['경과이자','발행일·직전 이자지급일부터 매매일까지 표면이율로 생긴 이자'],['잔존기간','매매일부터 만기일까지'],['매매단가','액면 10,000원당 가격']],x:'표면이율과 유통수익률을 바꿔 내는 문제가 많음'},
+{f:'채권',t:'채권 가격과 수익률',q:[['둘의 관계','반대로 움직인다'],['가격이 크게 흔들리는 채권','잔존만기가 길수록, 표면금리가 낮을수록'],['신용위험 상승 시','채권수익률 상승'],['채권 수요 증가 시','가격 상승 → 수익률 하락']]},
+{f:'채권',t:'주식 vs 채권',q:[['증권 형태','주식은 출자증권, 채권은 대부증권'],['재무제표에서','주식은 자본금 증가, 채권은 부채 증가'],['경영 참여','주주는 가능, 채권자는 불가'],['재산 분배 순서','채권 > 후순위채 > 주식']]},
+{f:'채권',t:'합성채권 (CB · BW · EB)',q:[['전환사채(CB)','주식으로 전환, 추가 자금 없음, 전환하면 채권자 지위 상실, 자본금 증가'],['신주인수권부사채(BW)','신주를 살 권리, 행사하면 추가 자금 필요, 행사해도 채권은 만기까지 존속'],['교환사채(EB)','발행사가 가진 다른 주식으로 교환, 추가 자금 없음, 자본금 증가 없음']],x:'자산유동화증권(ABS)은 합성채권이 아님'},
+{f:'채권',t:'채권 발행',q:[['무기명채권','정책 목적에 따라 발행 가능'],['투자부적격 기업','채권 발행 가능'],['개인 소액투자','거래조건이 표준화돼 있지 않아 어렵다']]},
+
+{f:'세제',t:'과세 원칙',q:[['이자·배당소득','유형별 포괄주의'],['증여세','완전포괄주의'],['법인세','순자산증가설 (법인 저축성보험 차익도 과세)'],['퇴직·양도소득','종합과세하지 않고 각각 따로 분류과세'],['세율 예시','종합소득 과표 1,400만원 이하 6%, 상속세 과표 1억원 이하 10%']]},
+{f:'세제',t:'금융소득 종합과세',q:[['금융소득','이자소득 + 배당소득 (양도소득 아님)'],['종합과세 기준','비과세·분리과세를 뺀 금융소득이 연 2,000만원 초과'],['초과 시','금융소득 전체가 종합과세'],['이하일 때','14% 원천징수로 끝 (1,000만원 → 140만원)'],['부부','합산하지 않고 개인별']]},
+{f:'세제',t:'보장성보험료 세액공제',q:[['대상','근로소득자'],['가족이 피보험자일 때','연 소득금액 100만원 이하여야'],['못 낸 보험료','실제로 낸 해에 공제'],['해지 시','낸 만큼 공제, 추징 없음'],['보장성의 조건','만기환급금이 납입보험료를 넘지 않음'],['공제율','일반 12%, 장애인전용 15%']]},
+{f:'세제',t:'연금계좌 세액공제',q:[['대상','종합소득이 있는 거주자'],['한도','연금저축 600만원, 퇴직연금 합산 900만원'],['공제율','종합소득 4,500만원 초과 12%'],['요건','연 납입 1,800만원 이내, 5년 이상 납입, 55세 이후 수령']]},
+{f:'세제',t:'연금소득 · 보험차익 비과세',q:[['연금 원천징수','70세 미만 5%, 종신형 4% → 둘 다 해당하면 낮은 4%'],['종신형 연금 비과세 한도','(연금계좌 평가액 ÷ 기대여명) × 3 이내'],['비과세종합저축 대상','65세 이상, 장애인 등 / 1인 원금 5,000만원 이하']]},
+{f:'세제',t:'보험금 증여 · 상속공제',q:[['증여세 과세 조건','계약자와 수익자가 다르고 실제 납입자가 살아 있을 때'],['증여재산 계산','보험금 × (그 사람이 낸 보험료 ÷ 총보험료)'],['금융재산 상속공제','2,000만원 이하 전액 / 2,000만원~1억원은 2,000만원 / 1억원 초과는 20%(최대 2억원)']]},
+
+{f:'생명보험',t:'표준약관 용어',q:[['보험계약자','계약을 맺고 보험료를 낼 의무가 있는 사람'],['피보험자','보험 대상이 되는 사람 (진단계약에서 건강진단 받는 사람)'],['보험수익자','보험금을 청구해 받는 사람'],['보험증권','계약 성립과 내용을 증명하는 증서']],x:'"진단계약은 보험계약자가 건강진단을 받는 계약"은 틀림'},
+{f:'생명보험',t:'생명보험 분류',q:[['사고 형태 기준','사망보험, 생존보험, 생사혼합보험'],['주목적 기준','보장성보험, 저축성보험'],['배당 기준','배당보험, 무배당보험'],['생사혼합(양로)보험','사망보장 + 생존 저축 기능']]},
+{f:'생명보험',t:'보험료 · 준비금',q:[['평준보험료','전 기간 자연보험료를 납입기간 동안 예정이율로 정액화한 보험료'],['보험료적립금','장래 보험금 지급을 위해 쌓는 돈, 책임준비금의 대부분'],['쓰는 생명표','경험생명표 (2024년 4월부터 제10회)'],['IFRS17 도입 후','보험부채를 원가가 아니라 시가로 평가']]},
+{f:'생명보험',t:'청약철회 · 보장개시',q:[['기간','보험증권 받은 날부터 15일, 청약일부터 30일 이내'],['철회 못 하는 계약','전문금융소비자 계약, 진단계약, 지자체 등 단체 계약'],['보장 개시','제1회 보험료를 내면'],['주계약만으로 성립','가능'],['분쟁조정 신청','금융감독원장에게']]},
+{f:'생명보험',t:'예금자보호',q:[['한도','1인당 1억원 (2025년 9월부터, 모의고사는 5,000만원 기준)'],['보호되는 것','일반 보험계약, 변액보험 특약·최저보증보험금, 보통·정기예금, 외화예금'],['보호 안 되는 것','변액보험 주계약, CD, 주택청약저축, DB형 퇴직연금'],['예금자보호법 대상이 아닌 곳','새마을금고, 신협, 농·수협 지역조합 (각자 법으로 보호)']]},
+{f:'생명보험',t:'우량금융기관 판단지표',q:[['보험회사','지급여력비율'],['증권회사','영업용 순자본비율'],['은행','BIS 자기자본비율, 부실여신비율'],['자산운용회사','위험대비 자기자본비율']]},
+
+{f:'변액보험',t:'변액보험 기본',q:[['정의','보험금이 자산운용 성과에 따라 변동하는 보험 (보험업법에 규정)'],['특별계정 설정 근거','보험업법 (펀드는 자본시장법상 집합투자기구 요건 준수)'],['투자 책임','계약자 (자기책임 원칙)'],['손해보험회사','변액보험을 팔 수 없다'],['도입 순서','2001 변액종신 → 2002 변액연금 → 2003 변액유니버설'],['도입 이유','보험금의 실질가치 보장, 금리리스크 관리, 자본시장 발전']]},
+{f:'변액보험',t:'기본보험계약 · 변동보험계약',q:[['기본보험계약','기본보험료와 최저보증금액 산정의 기초'],['변동보험계약','운용실적에 따라 늘어나는 부분, 추가 보험료 부담 없음'],['선택특약','일반계정에서 운용']],x:'"변동보험계약이 기본보험료 산출의 기초"는 틀림'},
+{f:'변액보험',t:'변액종신보험',q:[['사망보험금','기본보험금 + 변동보험금, 매월 변동'],['해약환급금','매일 변동, 최저보증 없음'],['변동보험금 계산','(실제 적립금 − 예정적립금)으로 매월 계약해당일에 일시납 추가가입 방식, 매월 새로 계산(누적 X)'],['최저보증','기본보험금 (−변동보험금이어도 기본보험금 지급)'],['납입 방법','월납, 일시납'],['장해 50% 이상','보험료 납입면제']]},
+{f:'변액보험',t:'변액연금보험',q:[['연금개시 전 사망보험금','매일 변동, 기납입보험료를 최저보증(GMDB, 의무)'],['연금재원 보증','GMAB (선택)'],['추가납입','연금개시 전에만, 기본보험료 2배 이내'],['연금개시 후 운용','공시이율 적용 연금형 / 변액연금형(실적배당) 중 선택'],['변액연금형 선택 시','투자실적이 나쁘면 연금액이 줄 수 있다'],['납입면제','보통 없음'],['수익률 예시','투자수익률·순수익률 함께, −1% / 평균공시이율 / 평균공시이율 × 1.5 (투자수익률 > 순수익률)']]},
+{f:'변액보험',t:'변액유니버설보험 (VUL)',q:[['구성','변액보험의 실적배당 + 유니버설의 자유입출금'],['적립형','사망보험금 매일 변동, 기납입보험료 최저보증'],['보장형','기본보험금 최저보증, 변동보험금은 일시납 추가가입 방식'],['의무납입기간 후','납입 중지 가능, 월대체보험료를 적립금에서 차감'],['추가납입','의무납입기간과 상관없이 가능'],['보험기간','종신'],['장기 미납 시','해약환급금이 부족해지면 계약이 해지될 수 있다']]},
+
+{f:'최저보증',t:'GMDB (최저사망보험금 보증)',q:[['적용','모든 변액보험에 의무 (계약자가 선택 X)'],['보증 금액','변액종신·VUL 보장형은 기본보험금, 변액연금·VUL 적립형은 기납입보험료']]},
+{f:'최저보증',t:'GMAB · GLWB',q:[['GMAB','변액연금 연금개시 때 연금재원을 기납입보험료 등으로 보증, 선택'],['GLWB','연금개시 후 일정 금액 이상을 평생 인출하도록 보증']],x:'"모든 변액보험에 GMAB 적용"은 틀림'},
+{f:'최저보증',t:'최저보증비용',q:[['부과 방식','특별계정 적립금(또는 가입금액)에 일정 비율'],['방향','특별계정 → 일반계정'],['시기','매일 또는 매월 (금액은 매번 다름)'],['회사별 차이','보증 내용·비용이 회사마다 다름'],['해약환급금','어떤 변액보험도 최저보증하지 않는다']],x:'"일반계정에서 특별계정으로 차감"은 방향이 거꾸로'},
+
+{f:'특별계정',t:'특별계정이 필요한 이유',q:[['이유','투자성과 기여도 구별, 계약자별 적립금의 공정한 산출, 자산운용 목적이 다름'],['운용 원칙','일반계정과 자산 매매·교환 금지, 계약자는 운용 지시 불가'],['초기에','회사자산 일부를 초기투자자금으로 넣을 수 있다'],['자산 평가','매일 시가로 평가·결산']],x:'"주주이익 극대화", "매월 시가평가"는 틀림'},
+{f:'특별계정',t:'기준가격',q:[['처음 값','1,000좌당 1,000.00원'],['계산','전일말 순자산 ÷ 총좌수 (전일말 운용수익 반영)'],['하락 시','1,000원 밑으로도 내려간다'],['실적 호전 시','기준가격 상승'],['전일 기준가격 계산','오늘 기준가격 − 전일대비 (1,600원, +3이면 전일 1,597원)']]},
+{f:'특별계정',t:'보유좌수',q:[['계산','투입보험료 ÷ 투입일 기준가격 × 1,000'],['적립금','기준가격 × 보유좌수'],['늘어날 때','보험료 납입, 추가납입, 대출 상환'],['줄어들 때','중도인출, 대출 실행, 월대체보험료 차감']],x:'운용실적·기준가격 등락으로는 좌수가 안 변한다'},
+{f:'특별계정',t:'펀드 종류',q:[['주식형','주식 위주, 채권에도 투자, 수익성 높고 보수 높음'],['채권형','주식에 투자하지 않음, 안정적이지만 원금손실 가능'],['혼합형','주식 + 채권, 안정성과 수익성을 함께']],x:'"채권형은 원금손실이 없다"는 틀림'},
+{f:'특별계정',t:'수익률 · 운용보수',q:[['연환산수익률','누적수익률 ÷ 경과연수 (누적 15%, 3년 → 5%)'],['1년 안 된 펀드','연환산수익률을 공시하지 않음'],['운용보수 종류','운영보수, 투자일임보수, 수탁보수, 사무관리보수 (적립금 비례)'],['수탁보수','재산 보관·관리, 운용지시 이행 감시를 하는 신탁업자에게 주는 보수']]},
+{f:'특별계정',t:'펀드 폐지',q:[['폐지 사유','설정 1년 후 50억원 미만, 설정 1년 지나고 1개월간 계속 50억원 미만, 자산 급감, 운용대상 소멸'],['계약자가 변경 신청 안 할 때','회사가 유사 펀드로 옮긴다 (계약 해지 X)'],['이때 변경 수수료','없음'],['안내','폐지 사유, 적립금, 펀드변경 안내를 서면 통지']],x:'"6개월 후 50억원 미만"은 틀림'},
+{f:'특별계정',t:'자산운용 옵션',q:[['펀드변경','적립금을 다른 펀드로 옮김, 연 12회 이내, 수수료 적립금 0.1%(최대 1만5천원)'],['보험료 평균분할투자','일시납 같은 큰돈을 나눠서 투입'],['펀드 자동재배분','정한 비율로 자동 조정, 계약 때나 보험기간 중 선택'],['펀드별 편입비율 설정','위험 분산'],['옵션이 아닌 것','보험료 추가납입 기능']]},
+
+{f:'보험료 투입',t:'특별계정 투입보험료',q:[['투입되는 돈','순보험료 + 납입 후 계약유지비용'],['빠지는 돈','계약체결비용, 납입 중 계약유지비용, 기타비용, 선택특약 보험료'],['월대체보험료','위험보험료 + 계약체결·관리비용 + 특약보험료 + 보증비용, 월계약해당일에 특별계정에서 차감'],['변액종신 투입액이 줄어드는 이유','나이가 들수록 자연식 위험보험료가 늘어서']],x:'"납입보험료 전액이 특별계정에 투입"은 틀림 (판매 금지 설명이기도 함)'},
+{f:'보험료 투입',t:'제1회 보험료',q:[['투입 전','일반계정에서 평균공시이율로 적립'],['투입 시점','청약철회 종료일 + 1일 (그 전에 승낙된 경우)'],['투입 후','특별계정 투자수익률로 적립'],['승낙 후 청약철회','청약철회 종료일 전이면 가능']],x:'"승낙일에 투입"은 틀림'},
+{f:'보험료 투입',t:'제2회 이후 보험료',q:[['계약해당일 전 납입','월계약해당일에 투입'],['계약해당일 이후 납입','납입일 + 제2영업일에 투입']]},
+{f:'보험료 투입',t:'선납보험료',q:[['운용 장소','특별계정 투입 전까지 일반계정에서 평균공시이율로 적립'],['계약해당일에','그 달 몫만 특별계정으로 투입 (매월 계약해당일마다)'],['투입 방식','한 번에 X, 달마다 나눠서'],['보장성','할인해서 낸다']],x:'"납입일 + 제2영업일에 투입", "예정이율·표준이율로 적립"은 틀림'},
+{f:'보험료 투입',t:'추가납입보험료',q:[['투입 시점','납입일 + 제2영업일 (주말·공휴일 빼고)'],['투입 금액','계약관리비용을 뺀 금액이 투입'],['변액연금','연금개시 전, 기본보험료 2배 이내'],['VUL','의무납입기간에도 가능'],['펀드변경','추가납입분도 가능']],x:'"매월 계약해당일에 투입", "선납과 투입 시점이 같다"는 틀림'},
+{f:'보험료 투입',t:'투입일 계산 예시',q:[['계약해당일 20일, 3/24(화) 선납','다음 계약해당일 4/20 투입'],['3/20(금) 추가납입','토·일 빼고 제2영업일 3/24(화) 투입']]},
+{f:'보험료 투입',t:'특약보험료',q:[['운용 장소','일반계정 (특별계정 X)']]},
+
+{f:'계약관리',t:'해약환급금',q:[['기준가격 적용일','해지신청일 + 제2영업일'],['계산','특별계정 적립금 − 해지공제금액 (대출원리금도 차감 가능)'],['최저보증','없음'],['기납입보험료와 비교','많을 수도, 적을 수도 있음']],x:'"해지신청일 기준가격", "지급준비금에서 차감"은 틀림'},
+{f:'계약관리',t:'보험계약대출',q:[['한도','해약환급금 범위 안 (기납입보험료 X)'],['특별계정방식','일반계정에서 먼저 지급하고, 특별계정 적립금에서 그만큼 빼서 일반계정으로 이체'],['상환 시','상환일 + 제2영업일에 특별계정으로 투입'],['대출이자','대출수수료를 뺀 금액이 특별계정에 투입'],['해지 시','해약환급금에서 대출원리금 차감']]},
+{f:'계약관리',t:'중도인출',q:[['한도','해약환급금의 일정 범위 (계약자적립금 X)'],['수수료','있음'],['가능 상품','변액연금, 변액유니버설'],['대출과 차이','중도인출은 갚을 의무가 없다'],['비슷한 것','은행 MMDA']]},
+{f:'계약관리',t:'계약내용 변경',q:[['가입금액','감액만 가능, 증액 불가'],['감액분','감액분은 해지된 것으로 보고 해약환급금 지급'],['비율','기본보험금과 변동보험금을 같은 비율로 감액'],['일반보험 전환 후','다시 변액보험으로 전환 불가'],['자산운용옵션','변경 가능']]},
+{f:'계약관리',t:'미납 · 해지',q:[['VUL 의무납입기간 후 미납','납입최고를 하지 않음'],['월대체보험료 부족 시','납입최고기간이 지난 뒤 해지'],['연체로 해지된 계약 적립금','일반계정으로 이체해 관리']],x:'"즉시 해지"는 틀림'},
+
+{f:'공시·판매',t:'경영공시',q:[['결산공시','결산일부터 3개월 이내, 3년간'],['분기공시','분기결산일부터 2개월 이내'],['수시공시 예시','거액 손실, 적기시정조치, 출자관계 중대 변동'],['정기공시 예시','주요 경영지표, 불완전판매비율, 계약자 배당']]},
+{f:'공시·판매',t:'변액보험 공시',q:[['기준가격·수익률','매일 공시 (협회 비교공시도 매일)'],['보험계약관리내용','분기 1회 이상 제공'],['자산운용보고서','신탁업자 확인을 받아 분기 1회 이상'],['변액보험 운용설명서','권유할 때 제공, 확정수익률은 쓸 수 없음']],x:'"매월 1회 공시", "연 1회 제공"은 틀림'},
+{f:'공시·판매',t:'수수료 안내표',q:[['담기는 내용','보험관계비용(위험보험료 등), 특별계정 운용비용, 보증비용, 연금수령 중 비용, 해약공제비용'],['확인하는 곳','상품설명서, 회사 홈페이지, 협회 공시실']],x:'자산운용보고서에는 없음, 적합성 진단 결과는 안내표 항목이 아님'},
+{f:'공시·판매',t:'공시 주체',q:[['금융감독원','계약관리현황, 보험계리사 보유현황, 금융사고 현황'],['보험협회','방카슈랑스 모집수수료율, 펀드 비교공시']]},
+{f:'공시·판매',t:'판매 규칙',q:[['표준계약 권유준칙','권유하면 적합성 원칙, 권유 없이 팔면 적정성 원칙'],['모범판매규준','주요 내용·손실 가능성 설명, 주요내용 확인서 교부'],['금지 행위','보험료 전액 투자된다고 설명, 해약환급금 보증, 투자기능만 강조']],x:'"중도해지 시 원금 미달 가능성을 알리는 것"은 해야 하는 일'}
+];
+const L=['금리 비교는 실효금리, 물가를 뺀 건 실질금리.','명목 vs 실질은 물가 기준, 표면 vs 실효는 계산방법 기준.','기준금리는 연 8회, 가장 먼저 콜금리가 움직인다.','만기수령액은 월복리 > 6개월복리 > 연복리 > 단리.','채권가격과 수익률은 반대, 만기가 길고 표면금리가 낮을수록 많이 흔들린다.','BW는 권리일 뿐 의무가 아니고, 행사해도 채권은 남는다.','유상증자는 자본금·재산 둘 다 ↑, 무상증자는 자본금만 ↑.','공시하는 배당률은 시가배당률.','단기·장기 금융시장의 경계는 1년, CD 최단만기는 30일.','기준가격은 전일말 순자산 ÷ 총좌수, 1,000원 아래로도 떨어진다.','좌수는 돈이 들어오고 나갈 때만 바뀐다.','GMDB만 모든 변액보험에 의무.','해약환급금은 어떤 변액보험도 최저보증하지 않는다.','변동보험금은 매월 새로 계산하고 누적하지 않는다.','특별계정 투입 = 순보험료 + 납입 후 계약유지비용.','추가납입·해지는 모두 "+ 제2영업일".','가입금액은 감액만, 증액은 안 된다.','결산 3개월, 분기 2개월, 수시 즉시.','비과세·분리과세 빼고 2,000만원 넘어야 종합과세.','최초 변액보험은 2001년 변액종신.'];
+const START=new Date(2026,11,15);
+let Q=[],OX=[],view='terms',set=[],answered={},oxSet=[],sub='term',fld='전체';
+const P='vq-cycle';
+const ld=()=>{try{const v=JSON.parse(localStorage.getItem(P));if(v&&Array.isArray(v.seen))return{round:v.round||1,seen:v.seen,ok:v.ok||[],ng:v.ng||[]}}catch(e){}return{round:1,seen:[],ok:[],ng:[]}};
+const idb=f=>new Promise((ok,no)=>{try{const r=indexedDB.open('bv-quiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');const q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbSave=v=>idb(o=>o.put(JSON.stringify(v),P)).catch(()=>{});
+const idbLoad=()=>idb(o=>o.get(P)).then(v=>v?JSON.parse(v):null).catch(()=>null);
+const svLocal=v=>{try{localStorage.setItem(P,JSON.stringify(v))}catch(e){}idbSave(v)};
+let cref=null,cloudOK=false,ctimer=null;
+let pend=null;
+const push=()=>{if(!cloudOK||!pend)return;const v=pend;pend=null;clearTimeout(ctimer);cref.set({round:v.round,seen:v.seen,ok:v.ok,ng:v.ng,at:Date.now()}).catch(()=>{})};
+const sv=v=>{svLocal(v);if(cloudOK){pend=v;clearTimeout(ctimer);ctimer=setTimeout(push,300)}};
+addEventListener('pagehide',push);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
+function merge(a,b){if(!b||!Array.isArray(b.seen))return a;const B={round:b.round||1,seen:[...b.seen],ok:[...(b.ok||[])],ng:[...(b.ng||[])]};if(B.round>a.round)return B;if(B.round<a.round)return a;
+  const u=(x,y)=>[...new Set([...x,...y])];const ng=u(a.ng,B.ng),ngs=new Set(ng);return{round:a.round,seen:u(a.seen,B.seen),ng,ok:u(a.ok,B.ok).filter(i=>!ngs.has(i))}}
+(async()=>{try{
+  const use=window.claude&&window.claude.use;if(!use)return;
+  const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!u)return;
+  const id=await u.id();if(!id)return;
+  cref=db.doc("data/users/"+id+"/progress");
+  const snap=await cref.get();
+  if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;
+  const loc=ld(),m=merge(loc,snap.exists?snap.data():null);
+  cloudOK=true;svLocal(m);
+  const r=snap.exists?snap.data():null;
+  if(!r||r.round!==m.round||(r.seen||[]).length!==m.seen.length||(r.ok||[]).length!==m.ok.length||(r.ng||[]).length!==m.ng.length)sv(m);
+  hprog();if(view==='random'&&document.querySelector('.prog'))top.innerHTML=progHTML();
+}catch(e){}})();
+try{localStorage.removeItem('vq-wrong')}catch(e){}
+(async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const r=await idbLoad();const m=merge(ld(),r);try{localStorage.setItem(P,JSON.stringify(m))}catch(e){}idbSave(m);hprog();if(view==='random'&&document.querySelector('.prog'))top.innerHTML=progHTML();})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MK='①②③④';
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const bar=document.getElementById('bar'),top=document.getElementById('top'),list=document.getElementById('list'),score=document.getElementById('score');
+function card(q,i){
+  const ox=q.type==='ox';
+  const opts=ox?['○','×']:q.opts;
+  return `<div class="q" data-i="${i}"><div class="src">${i+1}. ${esc(q.src)}</div><p class="stem">${esc(q.q)}${ox?' (○/×)':''}</p><div class="opts${ox?' ox':''}">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${ox?esc(o):`<span>${MK[j]}</span>${esc(o)}`}</button>`).join('')}</div><div class="res"></div></div>`;
+}
+function progHTML(){
+  const c=ld(),n=c.seen.length,tot=Q.length;
+  return `<div class="prog"><p>${tot}문제 중 <em>${n}</em>문제 풀었어요 · ${tot-n}문제 남음</p><div class="track"><i style="width:${(n/tot*100).toFixed(1)}%"></i></div><small>${c.round}회독째 · 맞음 ${c.ok.length} · 틀림 ${c.ng.length} · 다 풀면 0부터 다시 시작해요</small></div>`;
+}
+function hprog(){
+  if(!Q.length)return;const c=ld(),n=c.seen.length,tot=Q.length;
+  document.getElementById('hprog').innerHTML=`${tot}문제 중 <em>${n}</em>문제 풀었어요 · <em>${tot-n}</em>문제 남음<div class="okng">${c.round}회독 <span class="g">맞음 ${c.ok.length}</span> <span class="r">틀림 ${c.ng.length}</span>${c.ok.length+c.ng.length?` <span>정답률 ${Math.round(c.ok.length/(c.ok.length+c.ng.length)*100)}%</span>`:''}</div><small>(${c.round}회독째 · ${cloudOK?'계정에 저장됨':'이 휴대폰에 저장됨'})</small><div class="track"><i style="width:${(n/tot*100).toFixed(1)}%"></i></div>`;
+}
+function show(){
+  hprog();
+  answered={};score.innerHTML='';top.innerHTML='';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  if(view==='terms'){
+    bar.innerHTML='<b>핵심 정리</b>';
+    const ng=ld().ng;
+    top.innerHTML=`<div class="chips big" id="subs">${[['term','용어 정리'],['freq','자주 나오는 문장'],['mine',`내가 틀린 문제 ${ng.length}`]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sub}">${esc(n)}</button>`).join('')}</div>`;
+    let h='';
+    if(sub==='term'){
+      const F=['전체',...new Set(T.map(t=>t.f))];if(!F.includes(fld))fld='전체';
+      h+=`<div class="line"><small>한 줄 암기</small>${esc(L[Math.floor(Math.random()*L.length)])}</div>`;
+      h+=`<div class="chips" id="flds">${F.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===fld}">${esc(f)}</button>`).join('')}</div>`;
+      let cur='';
+      for(const t of T.filter(t=>fld==='전체'||t.f===fld)){
+        if(fld==='전체'&&t.f!==cur){cur=t.f;h+=`<div class="tsec">${esc(cur)}</div>`}
+        h+=`<div class="term"><h3>${esc(t.t)}</h3><ol>${t.q.map(([q,a])=>`<li><b>${esc(q)}</b><span>${esc(a)}</span></li>`).join('')}</ol>${t.x?`<p class="trap">⚠ 함정 · ${esc(t.x)}</p>`:''}</div>`;
+      }
+    }else if(sub==='freq'){
+      if(!OX.length)h='<p class="empty">문장을 불러오는 중…</p>';
+      else{
+        const F=OX.filter(o=>o.n>1).sort((a,b)=>b.n-a.n);
+        h+=`<div class="sec">기출에 2번 이상 나온 문장<small>${F.length}개 · 많이 나온 순</small></div>`;
+        h+=F.map(o=>`<div class="fq${o.a==='×'?' x':''}"><div class="cat" style="font-size:13px;color:var(--mute)">${esc(o.t||'')}<span class="badge">${o.n}번 출제</span></div>${o.a==='×'?`<p class="fix">바르게: ${esc(o.fix)}</p><p><s>${esc(o.s)}</s></p>`:`<p><b>${esc(o.s)}</b></p>`}</div>`).join('');
+      }
+    }else{
+      if(!Q.length)h='<p class="empty">문제를 불러오는 중…</p>';
+      else if(!ng.length)h='<p class="empty">아직 틀린 문제가 없어요.<br>랜덤 10문제에서 틀린 문제가 여기 모여요.</p>';
+      else{
+        h+=`<div class="sec">내가 틀린 문제<small>최근에 틀린 순</small></div>`;
+        h+=[...ng].reverse().map(id=>Q[id-1]).filter(Boolean).map(q=>{const ox=q.type==='ox';const k=MK.indexOf(q.a);const at=ox?(q.a==='○'?'○ 맞는 문장':'× 틀린 문장'):`${q.a} ${q.opts[k]||''}`;
+          return `<div class="mine"><div class="src">${esc(q.src)}</div><p class="stem">${esc(q.q)}</p><p class="ans">정답: ${esc(at)}</p><p class="e">${esc(q.exp)}</p></div>`}).join('');
+      }
+    }
+    list.innerHTML=h;
+  }else if(!Q.length){
+    bar.innerHTML='';list.innerHTML='<p class="empty">문제를 불러오는 중…</p>';
+  }else if(view==='random'){
+    const c=ld(),seen=new Set(c.seen);
+    const left=Q.filter(q=>!seen.has(q.id));
+    set=shuf(left).slice(0,10);
+    bar.innerHTML='<b>랜덤 10문제</b><button id="re">다시 뽑기</button>';
+    top.innerHTML=progHTML();
+    list.innerHTML=set.map(card).join('');
+    document.getElementById('re').onclick=show;
+  }else{
+    const ex=[...new Set(Q.map(q=>q.src.replace(/ \d+번$/,'')))];
+    const cur=window._ex||ex[ex.length-1];
+    set=Q.filter(q=>q.src.startsWith(cur+' '));
+    bar.innerHTML=`<b>회차별 풀기</b><select id="sel">${ex.map(e=>`<option${e===cur?' selected':''}>${esc(e)}</option>`).join('')}</select>`;
+    list.innerHTML=set.map(card).join('');
+    document.getElementById('sel').onchange=e=>{window._ex=e.target.value;show()};
+  }
+  window.scrollTo(0,0);
+}
+list.addEventListener('click',e=>{
+  const xb=e.target.closest('.ox .btns button');
+  if(xb){const box=xb.closest('.ox');if(box.dataset.done)return;box.dataset.done=1;const o=oxSet[+box.dataset.k],ok=xb.dataset.v===o.a;
+    box.querySelectorAll('.btns button').forEach(b=>{if(b.dataset.v===o.a)b.classList.add('ok');else if(b===xb)b.classList.add('no')});
+    box.querySelector('.res').innerHTML=`<div class="exp"><b class="${ok?'':'x'}">${ok?'정답!':'오답'} · ${o.a==='○'?'맞는 문장':'틀린 문장'}</b>${o.fix?`<br>바르게: ${esc(o.fix)}`:''}<br><small>${esc(o.src)}</small></div>`;return}
+  const b=e.target.closest('.opt');if(!b)return;
+  const box=b.closest('.q'),i=+box.dataset.i;if(answered[i]!==undefined)return;
+  const q=set[i],j=+b.dataset.j;
+  const right=q.type==='ox'?(q.a==='○'?0:1):MK.indexOf(q.a);
+  answered[i]=j===right;
+  box.querySelectorAll('.opt').forEach((o,k)=>{if(k===right)o.classList.add('ok');else if(k===j)o.classList.add('no')});
+  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${esc(q.exp)}</div>`;
+  if(view==='random'){
+    let c=ld();if(!c.seen.includes(q.id)){c.seen.push(q.id);(answered[i]?c.ok:c.ng).push(q.id)}
+    let done=false,last=null;if(c.seen.length>=Q.length){last=c;c={round:c.round+1,seen:[],ok:[],ng:[]};done=true}
+    sv(c);top.innerHTML=progHTML();hprog();
+    if(done)top.insertAdjacentHTML('afterbegin',`<div class="score">480문제를 한 바퀴 다 풀었어요! (${last.round}회독 맞음 ${last.ok.length} · 틀림 ${last.ng.length}) 이제 ${c.round}회독을 0부터 시작해요</div>`);
+  }
+  const n=Object.keys(answered).length;
+  if(n===set.length){const c=Object.values(answered).filter(Boolean).length;score.innerHTML=`<div class="score">${set.length}문제 중 ${c}문제 정답</div>`+(view==='random'&&!cloudOK?`<div class="prog"><p>진도 백업하기</p><small style="margin:0 0 8px">폰을 바꾸거나 앱을 지울 때를 대비해 코드를 복사해 카톡 나에게 보내기 등에 붙여 두고, 다음에 열 때 위쪽 '다른 기기로 진도 옮기기'에서 불러오세요.</small><button id="endcopy" type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:700">내 진도 코드 복사</button> <span id="endmsg" style="font-size:14px"></span></div>`:'');score.scrollIntoView({behavior:'smooth'});}
+});
+function enc(c){const b=new Uint8Array(120);const put=(id,v)=>{const k=id-1;if(k<0||k>=480)return;b[k>>2]|=v<<((k&3)*2)};c.ok.forEach(i=>put(i,1));c.ng.forEach(i=>put(i,2));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'BV'+c.round+'-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){const m=/^BV(\d+)-([A-Za-z0-9_-]+)$/.exec(String(t).trim().replace(/\s+/g,''));if(!m)return null;let s;try{s=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return null}if(s.length!==120)return null;const ok=[],ng=[];for(let k=0;k<480;k++){const v=(s.charCodeAt(k>>2)>>((k&3)*2))&3;if(v===1)ok.push(k+1);else if(v===2)ng.push(k+1)}return{round:+m[1]||1,seen:[...ok,...ng],ok,ng}}
+const mvmsg=document.getElementById('mvmsg'),mvin=document.getElementById('mvin');
+score.addEventListener('click',async e=>{if(!e.target.closest('#endcopy'))return;const code=enc(ld()),m=document.getElementById('endmsg');try{await navigator.clipboard.writeText(code);m.textContent='복사했어요!'}catch(err){mvin.value=code;document.getElementById('mv').open=true;mvin.select();m.textContent='위쪽 입력칸의 코드를 길게 눌러 복사해 주세요.';window.scrollTo(0,0)}});
+document.getElementById('mvcopy').addEventListener('click',async()=>{const code=enc(ld());mvin.value=code;try{await navigator.clipboard.writeText(code);mvmsg.textContent='복사했어요. 메모장이나 카톡 나에게 보내기에 붙여넣어 두세요.'}catch(e){mvin.select();mvmsg.textContent='자동 복사가 막혔어요. 입력칸의 코드를 길게 눌러 복사해 주세요.'}});
+document.getElementById('mvload').addEventListener('click',()=>{const d=dec(mvin.value);if(!d){mvmsg.textContent='코드가 올바르지 않아요. BV로 시작하는 코드 전체를 붙여넣어 주세요.';return}const m=merge(ld(),d);sv(m);hprog();if(view==='random')top.innerHTML=progHTML();mvin.value='';mvmsg.textContent=`불러왔어요. ${m.round}회독 · ${m.seen.length}문제 푼 상태예요.`});
+top.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view!=='terms')return;
+  if(b.dataset.s){sub=b.dataset.s;show()}});
+list.addEventListener('click',e=>{const b=e.target.closest('#flds button');if(!b)return;fld=b.dataset.f;const y=top.getBoundingClientRect().top+scrollY;show();scrollTo(0,y);});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;show()});
+show();
+Promise.all([fetch('bank.json').then(r=>r.json()),fetch('ox.json').then(r=>r.json()).catch(()=>[])]).then(([q,ox])=>{
+  Q=q;OX=ox;
+  document.getElementById('sub').textContent=`모의고사 12회분 · ${Q.length}문제 · 기출 OX 문장 ${OX.length}개`;
+  hprog();show();
+}).catch(()=>{if(view!=='terms')list.innerHTML='<p class="empty">문제를 불러오지 못했어요. 새로고침해 주세요.</p>'});
+}
+</script>
+</body>
+</html>
