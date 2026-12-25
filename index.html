@@ -108,6 +108,7 @@ main{max-width:760px;margin:auto;padding:16px 16px 60px}
 .tc .ng h4{color:var(--red)}
 .tc .ng ul{list-style:none;padding:0}
 .tc .ng li::before{content:"✗ ";color:var(--red);font-weight:900}
+.again{display:block;width:100%;min-height:52px;margin:6px 0 20px;border:0;border-radius:14px;background:var(--teal);color:#fff;font-size:17px;font-weight:900}
 #flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
 .tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
 .fq p{font-size:16px}
@@ -225,7 +226,7 @@ const T=[
 ];
 const L=['금리 비교는 실효금리, 물가를 뺀 건 실질금리.','명목 vs 실질은 물가 기준, 표면 vs 실효는 계산방법 기준.','기준금리는 연 8회, 가장 먼저 콜금리가 움직인다.','만기수령액은 월복리 > 6개월복리 > 연복리 > 단리.','채권가격과 수익률은 반대, 만기가 길고 표면금리가 낮을수록 많이 흔들린다.','BW는 권리일 뿐 의무가 아니고, 행사해도 채권은 남는다.','유상증자는 자본금·재산 둘 다 ↑, 무상증자는 자본금만 ↑.','공시하는 배당률은 시가배당률.','단기·장기 금융시장의 경계는 1년, CD 최단만기는 30일.','기준가격은 전일말 순자산 ÷ 총좌수, 1,000원 아래로도 떨어진다.','좌수는 돈이 들어오고 나갈 때만 바뀐다.','GMDB만 모든 변액보험에 의무.','해약환급금은 어떤 변액보험도 최저보증하지 않는다.','변동보험금은 매월 새로 계산하고 누적하지 않는다.','특별계정 투입 = 순보험료 + 납입 후 계약유지비용.','추가납입·해지는 모두 "+ 제2영업일".','가입금액은 감액만, 증액은 안 된다.','결산 3개월, 분기 2개월, 수시 즉시.','비과세·분리과세 빼고 2,000만원 넘어야 종합과세.','최초 변액보험은 2001년 변액종신.'];
 const START=new Date(2026,11,15);
-let Q=[],OX=[],view='terms',set=[],answered={},oxSet=[],sub='term',fld='전체';
+let Q=[],OX=[],view='terms',set=[],answered={},oxSet=[],sub='today',fld='전체';
 const P='vq-cycle';
 const ld=()=>{try{const v=JSON.parse(localStorage.getItem(P));if(v&&Array.isArray(v.seen))return{round:v.round||1,seen:v.seen,ok:v.ok||[],ng:v.ng||[]}}catch(e){}return{round:1,seen:[],ok:[],ng:[]}};
 const idb=f=>new Promise((ok,no)=>{try{const r=indexedDB.open('bv-quiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');const q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
@@ -273,6 +274,13 @@ function hprog(){
   if(!Q.length)return;const c=ld(),n=c.seen.length,tot=Q.length;
   document.getElementById('hprog').innerHTML=`${tot}문제 중 <em>${n}</em>문제 풀었어요 · <em>${tot-n}</em>문제 남음<div class="okng">${c.round}회독 <span class="g">맞음 ${c.ok.length}</span> <span class="r">틀림 ${c.ng.length}</span>${c.ok.length+c.ng.length?` <span>정답률 ${Math.round(c.ok.length/(c.ok.length+c.ng.length)*100)}%</span>`:''}</div><small>(${c.round}회독째 · ${cloudOK?'계정에 저장됨':'이 휴대폰에 저장됨'})</small><div class="track"><i style="width:${(n/tot*100).toFixed(1)}%"></i></div>`;
 }
+function tcard(t){const D=Array.isArray(t.d)?t.d:[t.d],P=t.p||[],ok=P.filter(x=>x[0]!=='!'),ng=P.filter(x=>x[0]==='!').map(x=>x.slice(1));
+  return `<div class="term tc"><h3>${esc(t.t)}</h3><div class="def">${D.map(l=>{const k=l.indexOf(': ');return `<p>${k>0&&k<24?`<b>${esc(l.slice(0,k))}</b> ${esc(l.slice(k+2))}`:esc(l)}</p>`}).join('')}</div>${t.e?`<div class="blk ex"><h4>예시</h4><ul>${t.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ok.length?`<div class="blk"><h4>알아둘 것</h4><ul>${ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ng.length?`<div class="blk ng"><h4>시험엔 이렇게 나와요</h4><ul>${ng.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;}
+const TS='vq-terms-seen';let pick=[];
+function drawPick(){let seen=[];try{seen=JSON.parse(localStorage.getItem(TS))||[]}catch(e){}
+  let left=T.map((t,i)=>i).filter(i=>!seen.includes(i));if(left.length<3){seen=[];left=T.map((t,i)=>i)}
+  pick=shuf(left).slice(0,3);seen.push(...pick);try{localStorage.setItem(TS,JSON.stringify(seen))}catch(e){}return seen.length}
+let seenN=0;
 function show(){
   hprog();
   answered={};score.innerHTML='';top.innerHTML='';
@@ -280,17 +288,22 @@ function show(){
   if(view==='terms'){
     bar.innerHTML='<b>핵심 정리</b>';
     const ng=ld().ng;
-    top.innerHTML=`<div class="chips big" id="subs">${[['term','용어 정리'],['freq','자주 나오는 문장'],['mine',`내가 틀린 문제 ${ng.length}`]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sub}">${esc(n)}</button>`).join('')}</div>`;
+    top.innerHTML=`<div class="chips big" id="subs">${[['today','오늘의 정리'],['term','용어 전체'],['freq','자주 나오는 문장'],['mine',`내가 틀린 문제 ${ng.length}`]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===sub}">${esc(n)}</button>`).join('')}</div>`;
     let h='';
-    if(sub==='term'){
+    if(sub==='today'){
+      if(!pick.length)seenN=drawPick();
+      h+=`<div class="line"><small>한 줄 암기</small>${esc(L[Math.floor(Math.random()*L.length)])}</div>`;
+      h+=`<div class="sec">오늘의 정리 3개<small>${T.length}개 중 ${seenN}개 봤어요 · 다 보면 처음부터</small></div>`;
+      h+=pick.map(i=>tcard(T[i])).join('');
+      h+=`<button id="again" type="button" class="again">다시 뽑기 · 새로운 3개 보기</button>`;
+    }else if(sub==='term'){
       const F=['전체',...new Set(T.map(t=>t.f))];if(!F.includes(fld))fld='전체';
       h+=`<div class="line"><small>한 줄 암기</small>${esc(L[Math.floor(Math.random()*L.length)])}</div>`;
       h+=`<div class="chips" id="flds">${F.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===fld}">${esc(f)}</button>`).join('')}</div>`;
       let cur='';
       for(const t of T.filter(t=>fld==='전체'||t.f===fld)){
         if(fld==='전체'&&t.f!==cur){cur=t.f;h+=`<div class="tsec">${esc(cur)}</div>`}
-        const D=Array.isArray(t.d)?t.d:[t.d],P=t.p||[],ok=P.filter(x=>x[0]!=='!'),ng=P.filter(x=>x[0]==='!').map(x=>x.slice(1));
-        h+=`<div class="term tc"><h3>${esc(t.t)}</h3><div class="def">${D.map(l=>{const k=l.indexOf(': ');return `<p>${k>0&&k<24?`<b>${esc(l.slice(0,k))}</b> ${esc(l.slice(k+2))}`:esc(l)}</p>`}).join('')}</div>${t.e?`<div class="blk ex"><h4>예시</h4><ul>${t.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ok.length?`<div class="blk"><h4>알아둘 것</h4><ul>${ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ng.length?`<div class="blk ng"><h4>시험엔 이렇게 나와요</h4><ul>${ng.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;
+        h+=tcard(t);
       }
     }else if(sub==='freq'){
       if(!OX.length)h='<p class="empty">문장을 불러오는 중…</p>';
@@ -358,6 +371,7 @@ document.getElementById('mvcopy').addEventListener('click',async()=>{const code=
 document.getElementById('mvload').addEventListener('click',()=>{const d=dec(mvin.value);if(!d){mvmsg.textContent='코드가 올바르지 않아요. BV로 시작하는 코드 전체를 붙여넣어 주세요.';return}const m=merge(ld(),d);sv(m);hprog();if(view==='random')top.innerHTML=progHTML();mvin.value='';mvmsg.textContent=`불러왔어요. ${m.round}회독 · ${m.seen.length}문제 푼 상태예요.`});
 top.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view!=='terms')return;
   if(b.dataset.s){sub=b.dataset.s;show()}});
+list.addEventListener('click',e=>{if(e.target.closest('#again')){seenN=drawPick();show();return}});
 list.addEventListener('click',e=>{const b=e.target.closest('#flds button');if(!b)return;fld=b.dataset.f;const y=top.getBoundingClientRect().top+scrollY;show();scrollTo(0,y);});
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;show()});
 show();
