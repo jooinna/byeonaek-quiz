@@ -108,6 +108,7 @@ main{max-width:760px;margin:auto;padding:16px 16px 60px}
 .tc .ng h4{color:var(--red)}
 .tc .ng ul{list-style:none;padding:0}
 .tc .ng li::before{content:"✗ ";color:var(--red);font-weight:900}
+.lnb{display:block;margin-top:10px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:#fff;color:var(--teal);font-weight:900;font-size:15px}
 .again{display:block;width:100%;min-height:52px;margin:6px 0 20px;border:0;border-radius:14px;background:var(--teal);color:#fff;font-size:17px;font-weight:900}
 #flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
 .tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
@@ -224,7 +225,8 @@ const T=[
 {f:'공시·판매',t:'수수료 안내표',d:'고객이 내는 비용을 정리한 표예요.',e:['들어가는 것: 위험보험료, 운용보수, 보증비용, 해약공제비용'],p:['상품설명서, 회사 홈페이지, 협회 공시실에서 볼 수 있어요.','!자산운용보고서에서 본다, 적합성 진단 결과가 들어간다는 틀린 보기']},
 {f:'공시·판매',t:'판매 규칙',d:'권유해서 팔면 적합성 원칙, 권유 없이 팔면 적정성 원칙을 지켜요.',p:['표준계약 권유준칙: 적합성·적정성 원칙','모범판매규준: 손실 가능성 설명, 주요내용 확인서 교부','하면 안 되는 것: 전액 투자된다고 설명, 해약환급금 보증, 투자만 강조','!"원금 손실 가능성을 알리는 것"은 금지가 아니라 해야 하는 일']}
 ];
-const L=['금리 비교는 실효금리, 물가를 뺀 건 실질금리.','명목 vs 실질은 물가 기준, 표면 vs 실효는 계산방법 기준.','기준금리는 연 8회, 가장 먼저 콜금리가 움직인다.','만기수령액은 월복리 > 6개월복리 > 연복리 > 단리.','채권가격과 수익률은 반대, 만기가 길고 표면금리가 낮을수록 많이 흔들린다.','BW는 권리일 뿐 의무가 아니고, 행사해도 채권은 남는다.','유상증자는 자본금·재산 둘 다 ↑, 무상증자는 자본금만 ↑.','공시하는 배당률은 시가배당률.','단기·장기 금융시장의 경계는 1년, CD 최단만기는 30일.','기준가격은 전일말 순자산 ÷ 총좌수, 1,000원 아래로도 떨어진다.','좌수는 돈이 들어오고 나갈 때만 바뀐다.','GMDB만 모든 변액보험에 의무.','해약환급금은 어떤 변액보험도 최저보증하지 않는다.','변동보험금은 매월 새로 계산하고 누적하지 않는다.','특별계정 투입 = 순보험료 + 납입 후 계약유지비용.','추가납입·해지는 모두 "+ 제2영업일".','가입금액은 감액만, 증액은 안 된다.','결산 3개월, 분기 2개월, 수시 즉시.','비과세·분리과세 빼고 2,000만원 넘어야 종합과세.','최초 변액보험은 2001년 변액종신.'];
+const L=['금리 비교는 실효금리, 물가를 뺀 건 실질금리.','명목 vs 실질은 물가 기준, 표면 vs 실효는 계산방법 기준.','기준금리는 연 8회, 가장 먼저 콜금리가 움직인다.','만기수령액은 월복리 > 6개월복리 > 연복리 > 단리.','채권가격과 수익률은 반대, 만기가 길고 표면금리가 낮을수록 많이 흔들린다.','BW는 권리일 뿐 의무가 아니고, 행사해도 채권은 남는다.','유상증자는 자본금·재산 둘 다 ↑, 무상증자는 자본금만 ↑.','공시하는 배당률은 시가배당률.','단기·장기 금융시장의 경계는 1년, CD 최단만기는 30일.','기준가격은 전일말 순자산 ÷ 총좌수, 1,000원 아래로도 떨어진다.','좌수는 돈이 들어오고 나갈 때만 바뀐다.','GMDB만 모든 변액보험에 의무.','해약환급금은 어떤 변액보험도 최저보증하지 않는다.','변동보험금은 매월 새로 계산하고 누적하지 않는다.','특별계정 투입 = 순보험료 + 납입 후 계약유지비용.','추가납입·해지는 모두 "+ 제2영업일".','가입금액은 감액만, 증액은 안 된다.','결산 3개월, 분기 2개월, 수시 즉시.','비과세·분리과세 빼고 2,000만원 넘어야 종합과세.','최초 변액보험은 2001년 변액종신.','명목금리와 실질금리는 물가, 표면금리와 실효금리는 계산 방법이 기준.','실질금리는 마이너스가 될 수 있다.','CD는 중도환매 불가, 예금자보호도 안 된다.','통화안정증권은 개인도 거래할 수 있다.','투자신탁은 수익자, 뮤추얼펀드는 주주.','주주는 경영 참여 O, 채권자는 X.','CB는 전환하면 채권이 사라지고, BW는 행사해도 채권이 남는다.','금융소득은 이자 + 배당, 양도소득은 아니다.','보장성보험료 세액공제는 근로소득자, 12%(장애인전용 15%).','진단받는 사람은 피보험자.','보험사고 형태 분류는 사망·생존·생사혼합.','예금자보호 한도는 1인당 1억원(2025년 9월부터).','변액보험 주계약은 예금자보호 X, 특약과 최저보증보험금은 O.','변액연금 추가납입은 연금개시 전, 기본보험료 2배까지.','최저보증비용은 특별계정 → 일반계정.','좌수가 늘 때: 납입·추가납입·대출 상환 / 줄 때: 인출·대출·월대체보험료.','1년 안 된 펀드는 연환산수익률을 공시하지 않는다.','펀드 폐지 기준은 설정 1년 뒤 50억원 미만.','펀드변경은 연 12회, 수수료 0.1%(최대 1만5천원).','펀드 들어가기 전 이자는 평균공시이율.','선납은 그 달 계약해당일에, 추가납입은 납입일 + 제2영업일.','제1회 보험료는 청약철회 종료일 + 1일에 투입.','특약보험료는 일반계정에서 운용.','보험계약대출 한도는 해약환급금 범위, 상환은 + 제2영업일 투입.','중도인출은 해약환급금 범위, 수수료 있음.','변액보험 계약관리내용은 분기 1회 이상 제공.','기준가격·수익률은 매일 공시.','수수료 안내표는 상품설명서·홈페이지·협회에서 확인.','변액보험 운용설명서에 확정수익률은 쓸 수 없다.'];
+let lnOrder=[],lnPos=0;function nextLine(){if(lnPos>=lnOrder.length){lnOrder=shuf(L.map((x,i)=>i));lnPos=0}return L[lnOrder[lnPos++]]}
 const START=new Date(2026,11,15);
 let Q=[],OX=[],view='terms',set=[],answered={},oxSet=[],sub='today',fld='전체';
 const P='vq-cycle';
@@ -292,13 +294,13 @@ function show(){
     let h='';
     if(sub==='today'){
       if(!pick.length)seenN=drawPick();
-      h+=`<div class="line"><small>한 줄 암기</small>${esc(L[Math.floor(Math.random()*L.length)])}</div>`;
+      h+=`<div class="line"><small>한 줄 암기 <span id="lnn"></span></small><span id="lntxt">${esc(nextLine())}</span><button id="lnnext" type="button" class="lnb">↻ 다른 문장</button></div>`;
       h+=`<div class="sec">오늘의 정리 3개<small>${T.length}개 중 ${seenN}개 봤어요 · 다 보면 처음부터</small></div>`;
       h+=pick.map(i=>tcard(T[i])).join('');
       h+=`<button id="again" type="button" class="again">다시 뽑기 · 새로운 3개 보기</button>`;
     }else if(sub==='term'){
       const F=['전체',...new Set(T.map(t=>t.f))];if(!F.includes(fld))fld='전체';
-      h+=`<div class="line"><small>한 줄 암기</small>${esc(L[Math.floor(Math.random()*L.length)])}</div>`;
+      h+=`<div class="line"><small>한 줄 암기 <span id="lnn"></span></small><span id="lntxt">${esc(nextLine())}</span><button id="lnnext" type="button" class="lnb">↻ 다른 문장</button></div>`;
       h+=`<div class="chips" id="flds">${F.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===fld}">${esc(f)}</button>`).join('')}</div>`;
       let cur='';
       for(const t of T.filter(t=>fld==='전체'||t.f===fld)){
@@ -372,6 +374,7 @@ document.getElementById('mvload').addEventListener('click',()=>{const d=dec(mvin
 top.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view!=='terms')return;
   if(b.dataset.s){sub=b.dataset.s;show()}});
 list.addEventListener('click',e=>{if(e.target.closest('#again')){seenN=drawPick();show();return}});
+list.addEventListener('click',e=>{if(!e.target.closest('#lnnext'))return;const t=document.getElementById('lntxt');if(t)t.textContent=nextLine();});
 list.addEventListener('click',e=>{const b=e.target.closest('#flds button');if(!b)return;fld=b.dataset.f;const y=top.getBoundingClientRect().top+scrollY;show();scrollTo(0,y);});
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;show()});
 show();
