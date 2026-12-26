@@ -277,7 +277,7 @@ const bar=document.getElementById('bar'),top=document.getElementById('top'),list
 function card(q,i){
   const ox=q.type==='ox';
   const opts=ox?['○','×']:q.opts;
-  return `<div class="q" data-i="${i}"><div class="src">${i+1}. ${esc(q.src)}</div><p class="stem">${esc(q.q)}${ox?' (○/×)':''}</p><div class="opts${ox?' ox':''}">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${ox?esc(o):`<span>${MK[j]}</span>${esc(o)}`}</button>`).join('')}</div><div class="res"></div></div>`;
+  return `<div class="q" data-i="${i}"><div class="src">${i+1}. ${esc(q.src)}${q.sim>1?`<span class="badge">비슷한 문제 ${q.sim}번 출제</span>`:''}</div><p class="stem">${esc(q.q)}${ox?' (○/×)':''}</p><div class="opts${ox?' ox':''}">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${ox?esc(o):`<span>${MK[j]}</span>${esc(o)}`}</button>`).join('')}</div><div class="res"></div></div>`;
 }
 function progHTML(){
   const c=ld(),n=c.seen.length,tot=Q.length;
@@ -291,7 +291,7 @@ function tcard(t){const D=Array.isArray(t.d)?t.d:[t.d],P=t.p||[],ok=P.filter(x=>
   return `<div class="term tc"><h3>${esc(t.t)}</h3><div class="def">${D.map(l=>{const k=l.indexOf(': ');return `<p>${k>0&&k<24?`<b>${esc(l.slice(0,k))}</b> ${esc(l.slice(k+2))}`:esc(l)}</p>`}).join('')}</div>${t.e?`<div class="blk ex"><h4>예시</h4><ul>${t.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ok.length?`<div class="blk"><h4>알아둘 것</h4><ul>${ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ng.length?`<div class="blk ng"><h4>시험엔 이렇게 나와요</h4><ul>${ng.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;}
 const KX={'주식 사고파는 규칙':['정규시장','호가','위탁증거금','사이드카','단기매매차익'],'투입되기 전 이자':['평균공시이율'],'제2회 이후 · 선납 · 추가납입':['선납','추가납입'],'계약 변경 · 미납':['감액','납입최고','증액'],'판매 규칙':['권유준칙','모범판매','적합성','적정성','금지'],'변액보험이란':['변액보험의 정의','법률상 정의','보험업법','손해보험회사','도입'],'특별계정':['특별계정 운용이 필요','시가로 평가','특별계정에 의해 관리'],'최저보증비용':['보증비용'],'보유좌수':['좌수'],'펀드 종류 · 수익률':['주식형','채권형','혼합형','연환산','누적수익률'],'자산운용 옵션':['펀드변경','평균분할','자동재배분','편입비율','자산운용 옵션'],'경영공시':['수시공시','정기공시','결산공시','분기공시'],'변액보험 공시':['계약관리내용','자산운용보고서','운용설명서'],'금융소득 종합과세':['금융소득'],'과세 원칙':['포괄주의','순자산증가설','분류과세','열거주의'],'연금 세금 · 비과세':['원천징수','비과세종합저축','종신형'],'보험금 증여 · 상속공제':['증여','상속공제'],'생명보험 분류':['사망보험','생존보험','생사혼합'],'보험료 · 준비금':['평준보험료','보험료적립금','생명표','IFRS'],'우량 금융기관 지표':['지급여력','BIS','영업용 순자본'],'특별계정 투입보험료':['투입보험료','월대체보험료','계약체결비용'],'제1회 보험료':['제1회 보험료','청약철회 종료일'],'CB · BW · EB':['전환사채','신주인수권부사채','교환사채','합성채권'],'증자 · 감자':['유상증자','무상증자','감자','자사주'],'액면가 · 액면분할 · 배당':['액면','배당'],'채권 용어':['표면이율','유통수익률','경과이자','잔존기간'],'채권 가격과 수익률':['채권가격','채권수익률'],'특별계정':['특별계정 운용']};
 const kwOf=t=>[...new Set([...t.t.replace(/[()]/g,' · ').split(/ · |\s{2,}/).map(x=>x.trim()).filter(x=>x.length>=2&&!/(이란|규칙|용어|종류)$/.test(x)),...(KX[t.t]||[])])];
-let wset=[];
+let wset=[],wOff=0;
 function weakTerms(ids){const txt=ids.map(id=>Q[id-1]).filter(Boolean).map(q=>q.q+' '+(q.opts||[]).join(' ')+' '+q.exp);
   return T.map((t,i)=>{const k=kwOf(t);return{i,n:txt.filter(x=>k.some(w=>x.includes(w))).length}}).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)}
 const TS='vq-terms-seen';let pick=[];
@@ -359,11 +359,11 @@ function show(){
       const FS=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,4),mx=FS.length?FS[0][1]:1;
       let h='';
       if(FS.length)h+=`<div class="weak"><p>내가 많이 틀린 분야</p>${FS.map(([f,n])=>`<div class="wrow"><span>${esc(f)}</span><i style="width:${Math.max(8,n/mx*100)}%"></i><em>${n}</em></div>`).join('')}</div>`;
-      if(W.length){h+=`<div class="sec">자주 틀리는 부분 핵심 요약</div>`;h+=W.slice(0,3).map(w=>`<div class="tag">틀린 문제 ${w.n}개와 관련</div>`+tcard(T[w.i])).join('')}
+      if(W.length){h+=`<div class="sec">자주 틀리는 부분 핵심 요약</div>`;const WS=W.length<=3?W:[0,1,2].map(k=>W[(wOff+k)%W.length]);h+=WS.map(w=>`<div class="tag">틀린 문제 ${w.n}개와 관련</div>`+tcard(T[w.i])).join('')}
       set=shuf(ng).slice(0,5).map(id=>Q[id-1]).filter(Boolean);
       h+=`<div class="sec">틀린 문제 다시 풀기<small>${set.length}문제 · 맞히면 오답노트에서 빠져요</small></div>`+set.map(card).join('');
       list.innerHTML=h;
-      document.getElementById('wre').onclick=show;
+      document.getElementById('wre').onclick=()=>{wOff+=3;show()};
     }
   }else{
     const ex=[...new Set(Q.map(q=>q.src.replace(/ \d+번$/,'')))];
