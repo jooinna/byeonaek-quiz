@@ -467,8 +467,8 @@ list.addEventListener('click',e=>{
   const right=q.type==='ox'?(q.a==='○'?0:1):MK.indexOf(q.a);
   answered[i]=j===right;
   box.querySelectorAll('.opt').forEach((o,k)=>{if(k===right)o.classList.add('ok');else if(k===j)o.classList.add('no')});pen(box.querySelector('.qn'),answered[i]);
-  const MM=memo(q);
-  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${answered[i]?esc(q.exp):mark(q.exp,MM.e)}</div>${!answered[i]&&MM.line?`<div class="memo"><small>한 줄 암기</small>${esc(MM.line)}</div>`:''}`;if(!answered[i]){const st=box.querySelector('.stem');st.innerHTML=mark(q.q,[MM.s,...(q.type==='ox'?MM.b:[])])+(q.type==='ox'?' (○/×)':'');if(MM.o){const ob=box.querySelectorAll('.opt')[right];const tn=ob&&[...ob.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn){const sp=document.createElement('span');sp.className='pu';sp.textContent=tn.textContent;tn.replaceWith(sp)}}}
+  const MM=memo(q);const sp0=MM.s&&q.q.includes(MM.s)?MM.s:(MM.b||[]).find(w=>q.q.includes(w)),ep0=(MM.e||[]).find(w=>q.exp.includes(w));const UL=!answered[i]&&sp0&&ep0?[sp0,ep0]:null;
+  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${UL?mark(q.exp,[UL[1]]):esc(q.exp)}</div>`;if(UL){const st=box.querySelector('.stem');st.innerHTML=mark(q.q,[UL[0]])+(q.type==='ox'?' (○/×)':'')}
   if(view==='wrong'&&answered[i]){let c=ld();c.ng=c.ng.filter(x=>x!==q.id);if(!c.ok.includes(q.id))c.ok.push(q.id);sv(c);hprog();box.querySelector('.exp').insertAdjacentHTML('beforeend','<br><b>맞혔어요! 오답노트에서 뺐어요.</b>');const bb=bar.querySelector('b');if(bb)bb.textContent=`오답노트 ${c.ng.length}문제`}
   if(view==='random'){
     let c=ld();if(!c.seen.includes(q.id)){c.seen.push(q.id);(answered[i]?c.ok:c.ng).push(q.id)}
