@@ -124,7 +124,7 @@ main{padding-bottom:90px}
 .opt{position:relative}
 .mk{position:relative;display:inline-block;align-self:flex-start;line-height:1.6}
 .pen{position:absolute;pointer-events:none;overflow:visible;filter:url(#pencil)}
-.pen path{fill:none;stroke:#d8262e;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.82;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards;vector-effect:non-scaling-stroke}
+.pen path{fill:none;stroke:#d8262e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.82;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s ease-out forwards;vector-effect:non-scaling-stroke}
 .pc{left:-11px;top:-9px;width:calc(100% + 22px);height:calc(100% + 18px)}
 .opts.ox .pc{left:-16px;top:-10px;width:calc(100% + 32px);height:calc(100% + 20px)}
 .ps{left:6px;right:6px;top:calc(50% - 10px);width:calc(100% - 12px);height:20px}
@@ -132,10 +132,17 @@ main{padding-bottom:90px}
 .opts.ox{background:none;border:0;padding:0;margin:0}
 @keyframes draw{to{stroke-dashoffset:0}}
 .src{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px}
-.qn{font-size:26px;font-weight:900;color:var(--ink);min-width:1.6em;text-align:center;line-height:1.3}
-.qn.mk .pc{left:-9px;top:-7px;width:calc(100% + 18px);height:calc(100% + 14px)}
-.qn.mk .pen path{stroke-width:3.6}
-.pu{font-weight:700;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6C25 4 60 7 99 4' stroke='%23d8262e' stroke-width='2.6' stroke-linecap='round' fill='none' opacity='.85'/%3E%3Cpath d='M3 8.5C35 7 70 9 97 7' stroke='%23d8262e' stroke-width='1.6' stroke-linecap='round' fill='none' opacity='.5'/%3E%3C/svg%3E") left bottom/100% .55em no-repeat;padding-bottom:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.qn{font-size:30px;font-weight:900;color:var(--ink);min-width:1.6em;text-align:center;line-height:1.3}
+.qn.mk .pc{left:-14px;top:-11px;width:calc(100% + 28px);height:calc(100% + 22px)}
+.qn.mk .pen path{stroke-width:6;opacity:.9}
+.pu{font-weight:700;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.15 0 0 0 0 0.18 0 0 0 -1 1.4'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Cpath d='M1 7C26 5 58 8.5 99 5' stroke='%23d8262e' stroke-width='6.5' stroke-linecap='round' fill='none' filter='url(%23r)'/%3E%3C/svg%3E") left bottom/100% .7em no-repeat;padding-bottom:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.link{margin-top:10px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--red) 7%,var(--card));border:1.5px dashed color-mix(in srgb,var(--red) 45%,transparent)}
+.link h4{margin:0 0 6px;font-size:14px;color:var(--red)}
+.lk{padding:6px 0;border-top:1px solid var(--line)}
+.lk:first-of-type{border-top:0}
+.lt{display:block;font-size:16px;color:var(--teal);margin-bottom:2px}
+.lk p{margin:2px 0;font-size:15px;line-height:1.55}
+.lng{color:var(--red)}
 #flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
 .tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
 .fq p{font-size:16px}
@@ -178,7 +185,7 @@ main{padding-bottom:90px}
 <div id="top"></div>
 <div id="list"><p class="empty">문제를 불러오는 중…</p></div>
 <div id="score"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>
 <button id="totop" type="button" aria-label="맨 위로">↑</button>
 </main>
 <script>
@@ -293,7 +300,7 @@ const MK='①②③④';
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bar=document.getElementById('bar'),top=document.getElementById('top'),list=document.getElementById('list'),score=document.getElementById('score');
 const CIRC='<svg class="pen pc" viewBox="0 0 60 54" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M33 6C50 4 59 22 49 38C39 52 10 50 5 30C2 14 18 3 38 9"/></svg>';
-const STRK='<svg class="pen pc" viewBox="0 0 60 54" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M9 47C22 35 38 21 53 6"/><path pathLength="1" class="p2" d="M13 50C26 38 41 24 56 10"/></svg>';
+const STRK='<svg class="pen pc" viewBox="0 0 60 54" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M7 49C21 36 38 21 55 5"/></svg>';
 function pen(t,ok){if(!t)return;t.classList.add('mk');t.insertAdjacentHTML('beforeend',ok?CIRC:STRK)}
 let KWALL=null;
 function hl(x){if(!KWALL)KWALL=[...new Set(T.flatMap(t=>kwOf(t)))].filter(w=>w.length>=3).sort((a,b)=>b.length-a.length);
@@ -302,6 +309,11 @@ function hl(x){if(!KWALL)KWALL=[...new Set(T.flatMap(t=>kwOf(t)))].filter(w=>w.l
   const r2=/「[^」]+」|제\d영업일|연\s?\d+회|\d[\d,.]*\s*(?:%|억원|천만원|만원|원|개월|년|일|회|세|배)(?:\s*(?:이상|이하|이내|초과|미만))?/g;while(m=r2.exec(x))add(m.index,m.index+m[0].length);
   for(const w of KWALL){let k=x.indexOf(w);while(k>=0){add(k,k+w.length);k=x.indexOf(w,k+w.length)}if(R.length>6)break}
   R.sort((a,b)=>a[0]-b[0]);let o='',p=0;for(const [a,b] of R){o+=esc(x.slice(p,a))+'<span class="pu">'+esc(x.slice(a,b))+'</span>';p=b}return o+esc(x.slice(p))}
+function linkHTML(q){const x=q.q+' '+(q.opts||[]).join(' ')+' '+q.exp;
+  const L2=T.map((t,i)=>{const k=kwOf(t);return{i,n:k.filter(w=>x.includes(w)).length}}).filter(o=>o.n>0).sort((a,b)=>b.n-a.n).slice(0,2);
+  if(!L2.length)return'';
+  return `<div class="link"><h4>이건 이거랑 연결돼요</h4>${L2.map(({i})=>{const t=T[i],D=Array.isArray(t.d)?t.d:[t.d],ng=(t.p||[]).filter(p=>p[0]==='!').map(p=>p.slice(1)).slice(0,2);
+    return `<div class="lk"><b class="lt">${esc(t.t)}</b>${D.map(d=>`<p>${hl(d)}</p>`).join('')}${ng.map(n=>`<p class="lng">✗ ${esc(n)}</p>`).join('')}</div>`}).join('')}</div>`}
 function card(q,i){
   const ox=q.type==='ox';
   const opts=ox?['○','×']:q.opts;
@@ -416,7 +428,7 @@ list.addEventListener('click',e=>{
   const right=q.type==='ox'?(q.a==='○'?0:1):MK.indexOf(q.a);
   answered[i]=j===right;
   box.querySelectorAll('.opt').forEach((o,k)=>{if(k===right)o.classList.add('ok');else if(k===j)o.classList.add('no')});pen(box.querySelector('.qn'),answered[i]);
-  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${answered[i]?esc(q.exp):hl(q.exp)}</div>`;
+  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${answered[i]?esc(q.exp):hl(q.exp)}</div>${answered[i]?'':linkHTML(q)}`;if(!answered[i]){const st=box.querySelector('.stem');st.innerHTML=hl(q.q)+(q.type==='ox'?' (○/×)':'')}
   if(view==='wrong'&&answered[i]){let c=ld();c.ng=c.ng.filter(x=>x!==q.id);if(!c.ok.includes(q.id))c.ok.push(q.id);sv(c);hprog();box.querySelector('.exp').insertAdjacentHTML('beforeend','<br><b>맞혔어요! 오답노트에서 뺐어요.</b>');const bb=bar.querySelector('b');if(bb)bb.textContent=`오답노트 ${c.ng.length}문제`}
   if(view==='random'){
     let c=ld();if(!c.seen.includes(q.id)){c.seen.push(q.id);(answered[i]?c.ok:c.ng).push(q.id)}
