@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="변액보험판매 자격시험 대비 문제은행 퀴즈 페이지. 분야별 용어 정리(뜻, 예시, 시험에 나오는 함정), 시험에 자주 나오는 문장, 내가 틀린 문제 모음을 보여주고, 480문제를 겹치지 않게 랜덤 20문제씩 풀며 진도를 세고, 다 풀면 처음부터 다시 돈다. 회차별 풀이도 제공한다. 로그인 없이도 진도가 기기에 저장되고, 진도 코드로 다른 기기에 옮길 수 있다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Pen+Script&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff,#2a201c);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#6b5f5a,#b8aaa3);--teal:light-dark(#0d7680,#4fb8c1);--red:light-dark(#990f3d,#ff7a9c);--line:light-dark(#f0c9be,#4a3a33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -145,6 +145,14 @@ main{padding-bottom:90px}
 .lng{color:var(--red)}
 .memo{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;font-size:16px;line-height:1.5}
 .memo small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.pscore{position:relative;margin:0 0 16px;padding:10px 18px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;overflow:hidden}
+.pn{display:inline-block;font-family:'Nanum Pen Script',cursive;font-size:84px;line-height:1;color:#d8262e;transform:rotate(-6deg);filter:url(#pencil);animation:pop .5s ease-out}
+.pn small{font-size:.5em;margin-left:4px}
+.pul{display:block;width:62%;max-width:240px;height:24px;margin:-6px auto 4px;overflow:visible;filter:url(#pencil)}
+.pul path{fill:none;stroke:#d8262e;stroke-width:4.5;stroke-linecap:round;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s .25s ease-out forwards}
+.pul .p2{stroke-width:3;animation-delay:.45s}
+.pd{display:block;font-family:'Nanum Pen Script',cursive;font-size:28px;color:#d8262e;transform:rotate(-2deg)}
+@keyframes pop{from{transform:rotate(-6deg) scale(1.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
 #flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
 .tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
 .fq p{font-size:16px}
@@ -494,7 +502,7 @@ list.addEventListener('click',e=>{
     if(done)top.insertAdjacentHTML('afterbegin',`<div class="score">480문제를 한 바퀴 다 풀었어요! (${last.round}회독 맞음 ${last.ok.length} · 틀림 ${last.ng.length}) 이제 ${c.round}회독을 0부터 시작해요</div>`);
   }
   const n=Object.keys(answered).length;
-  if(n===set.length){const c=Object.values(answered).filter(Boolean).length;score.innerHTML=`<div class="score">${set.length}문제 중 ${c}문제 정답</div>`+(view==='random'&&!cloudOK?`<div class="prog"><p>진도 백업하기</p><small style="margin:0 0 8px">폰을 바꾸거나 앱을 지울 때를 대비해 코드를 복사해 카톡 나에게 보내기 등에 붙여 두고, 다음에 열 때 위쪽 '다른 기기로 진도 옮기기'에서 불러오세요.</small><button id="endcopy" type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:700">내 진도 코드 복사</button> <span id="endmsg" style="font-size:14px"></span></div>`:'');}
+  if(n===set.length){const c=Object.values(answered).filter(Boolean).length;if(view!=='wrong'){const old=top.querySelector('.pscore');if(old)old.remove();const pt=Math.round(c/set.length*100);top.insertAdjacentHTML('afterbegin',`<div class="pscore" role="status"><span class="pn">${pt}<small>점</small></span><svg class="pul" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 9C60 4 130 7 194 5"/><path pathLength="1" class="p2" d="M14 19C70 14 136 17 188 14"/></svg><span class="pd">${set.length}문제 중 ${c}개 맞음${pt===100?' · 만점!':pt>=80?' · 잘했어요!':pt>=60?' · 조금만 더!':' · 다시 도전!'}</span></div>`)}score.innerHTML=`<div class="score">${set.length}문제 중 ${c}문제 정답</div>`+(view==='random'&&!cloudOK?`<div class="prog"><p>진도 백업하기</p><small style="margin:0 0 8px">폰을 바꾸거나 앱을 지울 때를 대비해 코드를 복사해 카톡 나에게 보내기 등에 붙여 두고, 다음에 열 때 위쪽 '다른 기기로 진도 옮기기'에서 불러오세요.</small><button id="endcopy" type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:700">내 진도 코드 복사</button> <span id="endmsg" style="font-size:14px"></span></div>`:'');}
 });
 function enc(c){const b=new Uint8Array(120);const put=(id,v)=>{const k=id-1;if(k<0||k>=480)return;b[k>>2]|=v<<((k&3)*2)};c.ok.forEach(i=>put(i,1));c.ng.forEach(i=>put(i,2));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'BV'+c.round+'-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(t){const m=/^BV(\d+)-([A-Za-z0-9_-]+)$/.exec(String(t).trim().replace(/\s+/g,''));if(!m)return null;let s;try{s=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return null}if(s.length!==120)return null;const ok=[],ng=[];for(let k=0;k<480;k++){const v=(s.charCodeAt(k>>2)>>((k&3)*2))&3;if(v===1)ok.push(k+1);else if(v===2)ng.push(k+1)}return{round:+m[1]||1,seen:[...ok,...ng],ok,ng}}
