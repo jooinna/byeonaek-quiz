@@ -334,11 +334,18 @@ function memo(q){
     pre=pre.slice(k+1).replace(/^\s*[\[(]?(보기|표)[\])]?\s*/,'');
     out.s=cut(pre.replace(/\s*(은|는|이|가|을|를|의|에|로|으로)?\s*$/,''),26);
   }else{
-    const b=x.search(/\[(보기|표)\]/);
-    if(b>=0&&/(무엇|용어|설명하는|해당하는|들어갈|알맞은 말)/.test(x.slice(0,b))){out.s=head(x.slice(b).replace(/^\[(보기|표)\]\s*/,''),28)}
+    const b=x.search(/\[(보기|표)\]/),qm=x.indexOf('?');
+    let desc=null;if(b>=0)desc=x.slice(b).replace(/^\[(보기|표)\]\s*/,'');else if(qm>0&&x.length-qm>18&&/(무엇|용어|설명하는|해당하는|어느|누구)/.test(x.slice(0,qm)))desc=x.slice(qm+1).trim();
+    if(desc&&/(무엇|용어|설명하는|해당하는|들어갈|알맞은 말|어느)/.test(x.slice(0,b>=0?b:qm))){
+      const segs=desc.split(/(?<=경우|로서|하며|하고|,)\s+/);let last=segs[segs.length-1].trim();
+      if(last.length<14&&segs.length>1)last=(segs[segs.length-2]+' '+last).trim();
+      if(last.length>62){last=last.slice(last.length-62);const k=last.indexOf(' ');if(k>=0&&k<10)last=last.slice(k+1)}
+      out.s=last.replace(/\.?\s*\([^)]*\)\s*$/,'').replace(/[.\s]+$/,'')}
     else{const t=x.match(/(?:다음 중\s*)?(?:「[^」]+」|[^\s,.?]+(?:\([^)]*\))?)(?=에 대한|에 대해|의 [가-힣]+에 대한|에서 |의 특성|의 종류|의 상품구조)/);if(t)out.s=t[0].replace(/^다음 중\s*/,'')}
   }
+  const ab=ex.match(/^(?:[①②③④]\s*)?(.{2,40}?)에 대한 설명이다/);
   if(arrows.length)out.e=arrows.slice(0,3);
+  else if(ab&&!/^(맞는|틀린|옳은)/.test(ab[1]))out.e=[ab[1].trim()];
   else if(ans&&ex.includes(ans.replace(/\s+/g,' ').slice(0,12))&&ans.length<=20)out.e=[ans];
   else if(ans&&ans.length<=20)out.o=true;
   else{const f=ex.split(/(?<=[다])\.\s|\.$/)[0];if(f&&!/맞는 설명이다|에 대한 설명이다/.test(f)&&f.length<=48)out.e=[f.replace(/\.$/,'')]}
