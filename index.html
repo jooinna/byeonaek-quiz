@@ -143,6 +143,8 @@ main{padding-bottom:90px}
 .lt{display:block;font-size:16px;color:var(--teal);margin-bottom:2px}
 .lk p{margin:2px 0;font-size:15px;line-height:1.55}
 .lng{color:var(--red)}
+.memo{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;font-size:16px;line-height:1.5}
+.memo small{display:block;font-weight:400;opacity:.85;font-size:13px}
 #flds{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px 12px;padding:8px 16px}
 .tsec{font-size:22px;font-weight:900;margin:26px 0 10px;color:var(--teal)}
 .fq p{font-size:16px}
@@ -316,6 +318,41 @@ function linkHTML(q){const x=q.q+' '+(q.opts||[]).join(' ')+' '+q.exp;
   if(!L2.length)return'';
   return `<div class="link"><h4>이건 이거랑 연결돼요</h4>${L2.map(({i})=>{const t=T[i],D=Array.isArray(t.d)?t.d:[t.d],ng=(t.p||[]).filter(p=>p[0]==='!').map(p=>p.slice(1)).slice(0,2);
     return `<div class="lk"><b class="lt">${esc(t.t)}</b>${D.map(d=>`<p>${hl(d)}</p>`).join('')}${ng.map(n=>`<p class="lng">✗ ${esc(n)}</p>`).join('')}</div>`}).join('')}</div>`}
+function memo(q){
+  const x=q.q, ex=q.exp, ox=q.type==='ox';
+  const ans=ox?null:q.opts['①②③④'.indexOf(q.a)];
+  const out={s:null,e:[],o:false,line:null};
+  const cut=(t,n)=>{t=t.trim();if(t.length<=n)return t;let u=t.slice(t.length-n);const k=u.search(/\s/);return k>=0&&k<8?u.slice(k+1):u};
+  const head=(t,n)=>{t=t.trim();if(t.length<=n)return t;let u=t.slice(0,n);const k=u.lastIndexOf(' ');return k>n*0.5?u.slice(0,k):u};
+  // corrections in exp
+  const arrows=[],befores=[];let m;const r1=/([^①②③④,.()→]{1,24}?)\s*→\s*([^①②③④,.()→]+?)(?=\s*[①②③④]|[,.(]|$)/g;while(m=r1.exec(ex)){arrows.push(m[2].trim());befores.push(m[1].trim())}
+  out.b=befores.filter(w=>w.length>=2&&(x.includes(w)||(q.opts||[]).some(o=>o.includes(w))));
+  const mk=x.search(/\[(보기|표)\]|\?\s/);const base=mk>=0?mk+3:0;
+  const bl0=x.slice(base).search(/\[\s*\]|\(\s*\)|\(\s*\([가-라]\)\s*\)/);const bl=bl0>=0?base+bl0:-1;
+  if(bl>0){ // blank question: clue before the blank
+    let pre=x.slice(0,bl);const k=Math.max(pre.lastIndexOf(']'),pre.lastIndexOf('?'),pre.lastIndexOf('. '),pre.lastIndexOf('/'),pre.lastIndexOf('•'));
+    pre=pre.slice(k+1).replace(/^\s*[\[(]?(보기|표)[\])]?\s*/,'');
+    out.s=cut(pre.replace(/\s*(은|는|이|가|을|를|의|에|로|으로)?\s*$/,''),26);
+  }else{
+    const b=x.search(/\[(보기|표)\]/);
+    if(b>=0&&/(무엇|용어|설명하는|해당하는|들어갈|알맞은 말)/.test(x.slice(0,b))){out.s=head(x.slice(b).replace(/^\[(보기|표)\]\s*/,''),28)}
+    else{const t=x.match(/(?:다음 중\s*)?(?:「[^」]+」|[^\s,.?]+(?:\([^)]*\))?)(?=에 대한|에 대해|의 [가-힣]+에 대한|에서 |의 특성|의 종류|의 상품구조)/);if(t)out.s=t[0].replace(/^다음 중\s*/,'')}
+  }
+  if(arrows.length)out.e=arrows.slice(0,3);
+  else if(ans&&ex.includes(ans.replace(/\s+/g,' ').slice(0,12))&&ans.length<=20)out.e=[ans];
+  else if(ans&&ans.length<=20)out.o=true;
+  else{const f=ex.split(/(?<=[다])\.\s|\.$/)[0];if(f&&!/맞는 설명이다|에 대한 설명이다/.test(f)&&f.length<=48)out.e=[f.replace(/\.$/,'')]}
+  if(out.s&&(out.s.length<3||/^(다음\s)?(표|보기)$|^(시장|규제|납입|적립금|우리나라|평가방법)$/.test(out.s)))out.s=null;
+  if(ox&&out.b.length)out.s=null;
+  const key=out.e.length?out.e.join(', '):(out.o?ans:null);
+  if(key&&key.length<=40){
+    if(out.b.length&&arrows.length)out.line=(out.s?out.s+': ':'')+out.b.map((w,i)=>`${w} ✗ → ${arrows[i]||''}`).join(' · ');
+    else if(out.s&&!key.startsWith(out.s))out.line=`${out.s} → ${key}`;
+    else out.line=key;}
+  return out;
+}
+function mark(t,ps){const R=[];for(const p of ps){if(!p)continue;const k=t.indexOf(p);if(k>=0&&!R.some(r=>k<r[1]&&k+p.length>r[0]))R.push([k,k+p.length])}
+  R.sort((a,b)=>a[0]-b[0]);let o='',i=0;for(const [a,b] of R){o+=esc(t.slice(i,a))+'<span class="pu">'+esc(t.slice(a,b))+'</span>';i=b}return o+esc(t.slice(i))}
 function card(q,i){
   const ox=q.type==='ox';
   const opts=ox?['○','×']:q.opts;
@@ -430,7 +467,8 @@ list.addEventListener('click',e=>{
   const right=q.type==='ox'?(q.a==='○'?0:1):MK.indexOf(q.a);
   answered[i]=j===right;
   box.querySelectorAll('.opt').forEach((o,k)=>{if(k===right)o.classList.add('ok');else if(k===j)o.classList.add('no')});pen(box.querySelector('.qn'),answered[i]);
-  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${answered[i]?esc(q.exp):hl(q.exp)}</div>`;if(!answered[i]){const st=box.querySelector('.stem');st.innerHTML=hl(q.q,1)+(q.type==='ox'?' (○/×)':'')}
+  const MM=memo(q);
+  box.querySelector('.res').innerHTML=`<div class="exp"><b class="${answered[i]?'':'x'}">${answered[i]?'정답!':'오답'} · 정답 ${esc(q.a)}</b><br>${answered[i]?esc(q.exp):mark(q.exp,MM.e)}</div>${!answered[i]&&MM.line?`<div class="memo"><small>한 줄 암기</small>${esc(MM.line)}</div>`:''}`;if(!answered[i]){const st=box.querySelector('.stem');st.innerHTML=mark(q.q,[MM.s,...(q.type==='ox'?MM.b:[])])+(q.type==='ox'?' (○/×)':'');if(MM.o){const ob=box.querySelectorAll('.opt')[right];const tn=ob&&[...ob.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn){const sp=document.createElement('span');sp.className='pu';sp.textContent=tn.textContent;tn.replaceWith(sp)}}}
   if(view==='wrong'&&answered[i]){let c=ld();c.ng=c.ng.filter(x=>x!==q.id);if(!c.ok.includes(q.id))c.ok.push(q.id);sv(c);hprog();box.querySelector('.exp').insertAdjacentHTML('beforeend','<br><b>맞혔어요! 오답노트에서 뺐어요.</b>');const bb=bar.querySelector('b');if(bb)bb.textContent=`오답노트 ${c.ng.length}문제`}
   if(view==='random'){
     let c=ld();if(!c.seen.includes(q.id)){c.seen.push(q.id);(answered[i]?c.ok:c.ng).push(q.id)}
