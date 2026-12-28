@@ -277,18 +277,18 @@ let lnOrder=[],lnPos=0;function nextLine(){if(lnPos>=lnOrder.length){lnOrder=shu
 const START=new Date(2026,11,15);
 let Q=[],OX=[],view='terms',set=[],answered={},oxSet=[],sub='today',fld='전체';
 const P='vq-cycle';
-const ld=()=>{try{const v=JSON.parse(localStorage.getItem(P));if(v&&Array.isArray(v.seen))return{round:v.round||1,seen:v.seen,ok:v.ok||[],ng:v.ng||[]}}catch(e){}return{round:1,seen:[],ok:[],ng:[]}};
+const ld=()=>{try{const v=JSON.parse(localStorage.getItem(P));if(v&&Array.isArray(v.seen))return{round:v.round||1,seen:v.seen,ok:v.ok||[],ng:v.ng||[],fx:v.fx||[]}}catch(e){}return{round:1,seen:[],ok:[],ng:[],fx:[]}};
 const idb=f=>new Promise((ok,no)=>{try{const r=indexedDB.open('bv-quiz',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');const q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)};r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const idbSave=v=>idb(o=>o.put(JSON.stringify(v),P)).catch(()=>{});
 const idbLoad=()=>idb(o=>o.get(P)).then(v=>v?JSON.parse(v):null).catch(()=>null);
 const svLocal=v=>{try{localStorage.setItem(P,JSON.stringify(v))}catch(e){}idbSave(v)};
 let cref=null,cloudOK=false,ctimer=null;
 let pend=null;
-const push=()=>{if(!cloudOK||!pend)return;const v=pend;pend=null;clearTimeout(ctimer);cref.set({round:v.round,seen:v.seen,ok:v.ok,ng:v.ng,at:Date.now()}).catch(()=>{})};
+const push=()=>{if(!cloudOK||!pend)return;const v=pend;pend=null;clearTimeout(ctimer);cref.set({round:v.round,seen:v.seen,ok:v.ok,ng:v.ng,fx:v.fx||[],at:Date.now()}).catch(()=>{})};
 const sv=v=>{svLocal(v);if(cloudOK){pend=v;clearTimeout(ctimer);ctimer=setTimeout(push,300)}};
 addEventListener('pagehide',push);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-function merge(a,b){if(!b||!Array.isArray(b.seen))return a;const B={round:b.round||1,seen:[...b.seen],ok:[...(b.ok||[])],ng:[...(b.ng||[])]};if(B.round>a.round)return B;if(B.round<a.round)return a;
-  const u=(x,y)=>[...new Set([...x,...y])];const ng=u(a.ng,B.ng),ngs=new Set(ng);return{round:a.round,seen:u(a.seen,B.seen),ng,ok:u(a.ok,B.ok).filter(i=>!ngs.has(i))}}
+function merge(a,b){if(!b||!Array.isArray(b.seen))return a;const B={round:b.round||1,seen:[...b.seen],ok:[...(b.ok||[])],ng:[...(b.ng||[])],fx:[...(b.fx||[])]};if(B.round>a.round)return B;if(B.round<a.round)return a;
+  const u=(x,y)=>[...new Set([...x,...y])];const ng=u(a.ng,B.ng),ngs=new Set(ng);return{round:a.round,seen:u(a.seen,B.seen),ng,ok:u(a.ok,B.ok).filter(i=>!ngs.has(i)),fx:u(a.fx||[],B.fx).filter(i=>ngs.has(i))}}
 (async()=>{try{
   const use=window.claude&&window.claude.use;if(!use)return;
   const [db,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!u)return;
@@ -299,7 +299,7 @@ function merge(a,b){if(!b||!Array.isArray(b.seen))return a;const B={round:b.roun
   const loc=ld(),m=merge(loc,snap.exists?snap.data():null);
   cloudOK=true;svLocal(m);
   const r=snap.exists?snap.data():null;
-  if(!r||r.round!==m.round||(r.seen||[]).length!==m.seen.length||(r.ok||[]).length!==m.ok.length||(r.ng||[]).length!==m.ng.length)sv(m);
+  if(!r||r.round!==m.round||(r.seen||[]).length!==m.seen.length||(r.ok||[]).length!==m.ok.length||(r.ng||[]).length!==m.ng.length||(r.fx||[]).length!==m.fx.length)sv(m);
   hprog();if(view==='random'&&document.querySelector('.prog'))setProg();
 }catch(e){}})();
 try{localStorage.removeItem('vq-wrong')}catch(e){}
@@ -397,8 +397,8 @@ function tcard(t){const D=Array.isArray(t.d)?t.d:[t.d],P=t.p||[],ok=P.filter(x=>
   return `<div class="term tc"><h3>${esc(t.t)}</h3><div class="def">${D.map(l=>{const k=l.indexOf(': ');return `<p>${k>0&&k<24?`<b>${esc(l.slice(0,k))}</b> ${esc(l.slice(k+2))}`:esc(l)}</p>`}).join('')}</div>${t.e?`<div class="blk ex"><h4>예시</h4><ul>${t.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ok.length?`<div class="blk"><h4>알아둘 것</h4><ul>${ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${ng.length?`<div class="blk ng"><h4>시험엔 이렇게 나와요</h4><ul>${ng.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;}
 const KX={'주식 사고파는 규칙':['정규시장','호가','위탁증거금','사이드카','단기매매차익'],'투입되기 전 이자':['평균공시이율'],'제2회 이후 · 선납 · 추가납입':['선납','추가납입'],'계약 변경 · 미납':['감액','납입최고','증액'],'판매 규칙':['권유준칙','모범판매','적합성','적정성','금지'],'변액보험이란':['변액보험의 정의','법률상 정의','보험업법','손해보험회사','도입'],'특별계정':['특별계정 운용이 필요','시가로 평가','특별계정에 의해 관리'],'최저보증비용':['보증비용'],'보유좌수':['좌수'],'펀드 종류 · 수익률':['주식형','채권형','혼합형','연환산','누적수익률'],'자산운용 옵션':['펀드변경','평균분할','자동재배분','편입비율','자산운용 옵션'],'경영공시':['수시공시','정기공시','결산공시','분기공시'],'변액보험 공시':['계약관리내용','자산운용보고서','운용설명서'],'금융소득 종합과세':['금융소득'],'과세 원칙':['포괄주의','순자산증가설','분류과세','열거주의'],'연금 세금 · 비과세':['원천징수','비과세종합저축','종신형'],'보험금 증여 · 상속공제':['증여','상속공제'],'생명보험 분류':['사망보험','생존보험','생사혼합'],'보험료 · 준비금':['평준보험료','보험료적립금','생명표','IFRS'],'우량 금융기관 지표':['지급여력','BIS','영업용 순자본'],'특별계정 투입보험료':['투입보험료','월대체보험료','계약체결비용'],'제1회 보험료':['제1회 보험료','청약철회 종료일'],'CB · BW · EB':['전환사채','신주인수권부사채','교환사채','합성채권'],'증자 · 감자':['유상증자','무상증자','감자','자사주'],'액면가 · 액면분할 · 배당':['액면','배당'],'채권 용어':['표면이율','유통수익률','경과이자','잔존기간'],'채권 가격과 수익률':['채권가격','채권수익률'],'특별계정':['특별계정 운용']};
 const kwOf=t=>[...new Set([...t.t.replace(/[()]/g,' · ').split(/ · |\s{2,}/).map(x=>x.trim()).filter(x=>x.length>=2&&!/(이란|규칙|용어|종류)$/.test(x)),...(KX[t.t]||[])])];
-const FX='vq-fixed';const ldF=()=>{try{return JSON.parse(localStorage.getItem(FX))||[]}catch(e){return[]}};const svF=v=>{try{localStorage.setItem(FX,JSON.stringify(v))}catch(e){}idb(o=>o.put(JSON.stringify(v),FX)).catch(()=>{})};
-idb(o=>o.get(FX)).then(v=>{if(v&&!localStorage.getItem(FX)){try{localStorage.setItem(FX,v)}catch(e){}}}).catch(()=>{});
+const FX='vq-fixed';const ldF=()=>ld().fx||[];const svF=v=>{const c=ld();c.fx=[...new Set(v)];sv(c)};
+try{const old=JSON.parse(localStorage.getItem(FX)||'null');if(Array.isArray(old)&&old.length){const c=ld();c.fx=[...new Set([...(c.fx||[]),...old])].filter(i=>c.ng.includes(i));svLocal(c);localStorage.removeItem(FX)}}catch(e){}
 function wrongLeft(){const fx=new Set(ldF());return ld().ng.filter(id=>!fx.has(id))}
 function wnHTML(){const T0=ld().ng.length,L0=wrongLeft().length,F0=T0-L0;return `<div class="prog wn"><p>틀린 문제 <em>${T0}</em>개 중 <em>${L0}</em>개 남았어요 · ${F0}개 해결</p><div class="track"><i style="width:${T0?(F0/T0*100).toFixed(1):0}%"></i></div><small>여기서 맞히면 하나씩 줄어요 (위쪽 회독 맞음·틀림·정답률은 그대로)</small></div>`}
 let wset=[],wOff=0,rmode='mix';try{rmode=localStorage.getItem('vq-rmode')||'mix'}catch(e){}
@@ -503,15 +503,15 @@ list.addEventListener('click',e=>{
   if(view!=='wrong'&&!answered[i]){const fx=ldF();if(fx.includes(q.id))svF(fx.filter(x=>x!==q.id))}
   if(view==='random'){
     let c=ld();if(!c.seen.includes(q.id)){c.seen.push(q.id);(answered[i]?c.ok:c.ng).push(q.id)}
-    let done=false,last=null;if(c.seen.length>=Q.length){last=c;c={round:c.round+1,seen:[],ok:[],ng:[]};done=true}
+    let done=false,last=null;if(c.seen.length>=Q.length){last=c;c={round:c.round+1,seen:[],ok:[],ng:[],fx:[]};done=true}
     sv(c);setProg();hprog();
     if(done)top.insertAdjacentHTML('afterbegin',`<div class="score">480문제를 한 바퀴 다 풀었어요! (${last.round}회독 맞음 ${last.ok.length} · 틀림 ${last.ng.length}) 이제 ${c.round}회독을 0부터 시작해요</div>`);
   }
   const n=Object.keys(answered).length;
   if(n===set.length){const c=Object.values(answered).filter(Boolean).length;if(view!=='wrong'){const old=top.querySelector('.pscore');if(old)old.remove();const pt=Math.round(c/set.length*100);top.insertAdjacentHTML('afterbegin',`<div class="pscore" role="status"><span class="pn">${pt}<small>점</small></span><svg class="pul" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 9C60 4 130 7 194 5"/><path pathLength="1" class="p2" d="M14 19C70 14 136 17 188 14"/></svg><span class="pd">${set.length}문제 중 ${c}개 맞음${pt===100?' · 만점!':pt>=80?' · 잘했어요!':pt>=60?' · 조금만 더!':' · 다시 도전!'}</span></div>`)}score.innerHTML=`<div class="score">${set.length}문제 중 ${c}문제 정답</div>`+(view==='random'&&!cloudOK?`<div class="prog"><p>진도 백업하기</p><small style="margin:0 0 8px">폰을 바꾸거나 앱을 지울 때를 대비해 코드를 복사해 카톡 나에게 보내기 등에 붙여 두고, 다음에 열 때 위쪽 '다른 기기로 진도 옮기기'에서 불러오세요.</small><button id="endcopy" type="button" style="min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;font-weight:700">내 진도 코드 복사</button> <span id="endmsg" style="font-size:14px"></span></div>`:'');}
 });
-function enc(c){const b=new Uint8Array(120);const put=(id,v)=>{const k=id-1;if(k<0||k>=480)return;b[k>>2]|=v<<((k&3)*2)};c.ok.forEach(i=>put(i,1));c.ng.forEach(i=>put(i,2));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'BV'+c.round+'-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function dec(t){const m=/^BV(\d+)-([A-Za-z0-9_-]+)$/.exec(String(t).trim().replace(/\s+/g,''));if(!m)return null;let s;try{s=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return null}if(s.length!==120)return null;const ok=[],ng=[];for(let k=0;k<480;k++){const v=(s.charCodeAt(k>>2)>>((k&3)*2))&3;if(v===1)ok.push(k+1);else if(v===2)ng.push(k+1)}return{round:+m[1]||1,seen:[...ok,...ng],ok,ng}}
+function enc(c){const b=new Uint8Array(120);const put=(id,v)=>{const k=id-1;if(k<0||k>=480)return;b[k>>2]|=v<<((k&3)*2)};c.ok.forEach(i=>put(i,1));const fs=new Set(c.fx||[]);c.ng.forEach(i=>put(i,fs.has(i)?3:2));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'BV'+c.round+'-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){const m=/^BV(\d+)-([A-Za-z0-9_-]+)$/.exec(String(t).trim().replace(/\s+/g,''));if(!m)return null;let s;try{s=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'))}catch(e){return null}if(s.length!==120)return null;const ok=[],ng=[],fx=[];for(let k=0;k<480;k++){const v=(s.charCodeAt(k>>2)>>((k&3)*2))&3;if(v===1)ok.push(k+1);else if(v>=2){ng.push(k+1);if(v===3)fx.push(k+1)}}return{round:+m[1]||1,seen:[...ok,...ng],ok,ng,fx}}
 const mvmsg=document.getElementById('mvmsg'),mvin=document.getElementById('mvin');
 score.addEventListener('click',async e=>{if(!e.target.closest('#endcopy'))return;const code=enc(ld()),m=document.getElementById('endmsg');try{await navigator.clipboard.writeText(code);m.textContent='복사했어요!'}catch(err){mvin.value=code;document.getElementById('mv').open=true;mvin.select();m.textContent='위쪽 입력칸의 코드를 길게 눌러 복사해 주세요.';window.scrollTo(0,0)}});
 document.getElementById('mvcopy').addEventListener('click',async()=>{const code=enc(ld());mvin.value=code;try{await navigator.clipboard.writeText(code);mvmsg.textContent='복사했어요. 메모장이나 카톡 나에게 보내기에 붙여넣어 두세요.'}catch(e){mvin.select();mvmsg.textContent='자동 복사가 막혔어요. 입력칸의 코드를 길게 눌러 복사해 주세요.'}});
